@@ -19,7 +19,7 @@ import java.util.List;
 public class VisualsScreen extends Screen {
     private int bg, panel, border, accent;
 
-    private final List<ToggleWidget> toggles = new ArrayList<>();
+    private final List<CardWidget> cards = new ArrayList<>();
     private String activeGroup = "Cosmetics";
     private String selectedCardId = null;
 
@@ -65,33 +65,52 @@ public class VisualsScreen extends Screen {
         applyTheme();
         winX = (this.width - winW) / 2;
         winY = (this.height - winH) / 2;
-        buildToggles();
+        buildCards();
     }
 
-    private void buildToggles() {
-        toggles.clear();
+    private void buildCards() {
+        cards.clear();
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
-        int x = winX + 20;
-        int y = winY + 70;
-        int w = winW - 40;
-        int h = 28;
+        int cardW = 140, cardH = 48;
+        int startX = winX + 150, startY = winY + 70;
+        int col = 0, row = 0;
 
+        Object[][] data;
         if (activeGroup.equals("Cosmetics")) {
-            toggles.add(new ToggleWidget(x, y, w, h, "Skin Photo", cfg.skinPhoto)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Custom Cape", cfg.customCape)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Wings", cfg.wings)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Hats", cfg.hats)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Trail Particles", cfg.trailParticles));
+            data = new Object[][]{
+                    {"skinPhoto", "Skin Photo", "Фото на скин", cfg.skinPhoto, true},
+                    {"customCape", "Custom Cape", "Плащ", cfg.customCape, true},
+                    {"wings", "Wings", "Крылья", cfg.wings, true},
+                    {"hats", "Hats", "Шляпы", cfg.hats, true},
+                    {"trailParticles", "Trail Particles", "Частицы", cfg.trailParticles, true}
+            };
         } else if (activeGroup.equals("Render")) {
-            toggles.add(new ToggleWidget(x, y, w, h, "Nametags", cfg.nametags)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Zoom", cfg.zoom));
+            data = new Object[][]{
+                    {"nametags", "Nametags", "Ники", cfg.nametags, true},
+                    {"zoom", "Zoom", "Приближение", cfg.zoom, true}
+            };
         } else if (activeGroup.equals("Player")) {
-            toggles.add(new ToggleWidget(x, y, w, h, "Anti AFK", cfg.antiAfk)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Item Scroller", cfg.itemScroller));
+            data = new Object[][]{
+                    {"antiAfk", "Anti AFK", "Микро-поворот", cfg.antiAfk, true},
+                    {"itemScroller", "Item Scroller", "Быстрый скролл", cfg.itemScroller, true}
+            };
         } else {
-            toggles.add(new ToggleWidget(x, y, w, h, "Themes", false)); y += h + 6;
-            toggles.add(new ToggleWidget(x, y, w, h, "Keybinds", false));
+            data = new Object[][]{
+                    {"configs", "Configs", "Конфиги", true, false},
+                    {"themes", "Themes", "Темы", false, true},
+                    {"keybinds", "Keybinds", "Клавиши", false, true}
+            };
+        }
+
+        for (Object[] d : data) {
+            int x = startX + col * (cardW + 10);
+            int y = startY + row * (cardH + 10);
+            cards.add(new CardWidget(x, y, cardW, cardH,
+                    (String) d[0], (String) d[1], (String) d[2],
+                    (boolean) d[3], (boolean) d[4]));
+            col++;
+            if (col >= 2) { col = 0; row++; }
         }
     }
 
@@ -126,24 +145,29 @@ public class VisualsScreen extends Screen {
         if (panelTarget) panelAnim = Math.min(1f, panelAnim + delta * 8f);
         else panelAnim = Math.max(0f, panelAnim - delta * 8f);
 
-        // Табы сверху
+        int sidebarW = 130;
+        ctx.fill(winX + 1, winY + 1, winX + sidebarW, winY + winH - 1, panel);
+        ctx.drawText(this.textRenderer, "ma0z visuals", winX + 12, winY + 12, 0xFFFFFFFF, true);
+
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
-        int tx = winX + 20;
-        int ty = winY + 20;
+        int gy = winY + 50;
         for (String g : groups) {
             boolean active = g.equals(activeGroup);
-            int tw = 90;
-            ctx.fill(tx, ty, tx + tw, ty + 24, active ? accent : panel);
-            ctx.drawText(this.textRenderer, g, tx + 10, ty + 8, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
-            tx += tw + 6;
+            if (active) ctx.fill(winX + 6, gy - 3, winX + sidebarW - 6, gy + 13, accent);
+            ctx.drawText(this.textRenderer, g, winX + 12, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
+            gy += 26;
         }
 
-        // Тумблеры
-        for (ToggleWidget t : toggles) {
-            t.render(ctx, this.textRenderer, mouseX, mouseY);
+        ctx.fill(winX + sidebarW + 10, winY + 10, winX + winW - 10, winY + 34, panel);
+        ctx.drawText(this.textRenderer, "Поиск...", winX + sidebarW + 18, winY + 18, 0xFF777777, false);
+
+        String status = SkinPhotoUtil.hasPhoto() ? "Фото: загружено" : "Фото: не выбрано";
+        ctx.drawText(this.textRenderer, status, winX + sidebarW + 10, winY + 44, 0xFFAAAAAA, false);
+
+        for (CardWidget card : cards) {
+            card.render(ctx, this.textRenderer, mouseX, mouseY, border, accent);
         }
 
-        // Подменю
         if (selectedCardId != null && panelAnim > 0.01f) {
             int subW = 200, subH = 300;
             int subX = winX + winW + 10;
@@ -276,11 +300,11 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        ctx.fill(winX + 8, winY + winH - 32, winX + winW - 8, winY + winH - 8, 0xFF2A1418);
-        ctx.drawText(this.textRenderer, "Выйти", winX + winW / 2 - 20, winY + winH - 24, 0xFFFF5555, false);
+        ctx.fill(winX + 8, winY + winH - 32, winX + sidebarW - 8, winY + winH - 8, 0xFF2A1418);
+        ctx.drawText(this.textRenderer, "Выйти", winX + 50, winY + winH - 24, 0xFFFF5555, false);
 
         ctx.drawText(this.textRenderer, "Мод косметический. Проверяй правила сервера.",
-                winX + 10, winY + winH - 16, 0xFFFF6666, false);
+                winX + sidebarW + 10, winY + winH - 16, 0xFFFF6666, false);
     }
 
     private void drawRoundSlider(DrawContext ctx, int x, int y, int w, float value) {
@@ -355,47 +379,26 @@ public class VisualsScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         activeSlider = null;
 
-        // Выйти
-        if (mouseX >= winX + 8 && mouseX <= winX + winW - 8 &&
+        if (mouseX >= winX + 8 && mouseX <= winX + sidebarW - 8 &&
                 mouseY >= winY + winH - 32 && mouseY <= winY + winH - 8) {
             this.close();
             return true;
         }
 
-        // Табы
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
-        int tx = winX + 20, ty = winY + 20;
+        int gy = winY + 50;
         for (String g : groups) {
-            int tw = 90;
-            if (mouseX >= tx && mouseX <= tx + tw && mouseY >= ty && mouseY <= ty + 24) {
+            if (mouseX >= winX + 6 && mouseX <= winX + sidebarW - 6 &&
+                    mouseY >= gy - 3 && mouseY <= gy + 13) {
                 activeGroup = g;
                 selectedCardId = null;
                 panelTarget = false;
-                buildToggles();
+                buildCards();
                 return true;
             }
-            tx += tw + 6;
+            gy += 26;
         }
 
-        // Тумблеры
-        Ma0zConfig cfg = Ma0zVisualsClient.config;
-        for (ToggleWidget t : toggles) {
-            if (t.mouseClicked(mouseX, mouseY)) {
-                if (t.label.equals("Skin Photo")) cfg.skinPhoto = t.state;
-                else if (t.label.equals("Custom Cape")) cfg.customCape = t.state;
-                else if (t.label.equals("Wings")) cfg.wings = t.state;
-                else if (t.label.equals("Hats")) cfg.hats = t.state;
-                else if (t.label.equals("Trail Particles")) cfg.trailParticles = t.state;
-                else if (t.label.equals("Nametags")) cfg.nametags = t.state;
-                else if (t.label.equals("Zoom")) cfg.zoom = t.state;
-                else if (t.label.equals("Anti AFK")) cfg.antiAfk = t.state;
-                else if (t.label.equals("Item Scroller")) cfg.itemScroller = t.state;
-                cfg.save();
-                return true;
-            }
-        }
-
-        // Подменю
         if (selectedCardId != null) {
             int subX = winX + winW + 10;
             int subY = winY;
@@ -533,6 +536,38 @@ public class VisualsScreen extends Screen {
             }
         }
 
+        Ma0zConfig cfg = Ma0zVisualsClient.config;
+        for (CardWidget card : cards) {
+            if (card.gearClicked(mouseX, mouseY)) {
+                if (selectedCardId != null && selectedCardId.equals(card.id)) {
+                    selectedCardId = null;
+                    panelTarget = false;
+                } else {
+                    selectedCardId = card.id;
+                    panelTarget = true;
+                    panelAnim = 0f;
+                }
+                return true;
+            }
+            if (card.mouseClicked(mouseX, mouseY)) {
+                if (card.id.equals("keybinds")) {
+                    this.close();
+                    MinecraftClient.getInstance().setScreen(new KeybindsScreen());
+                    return true;
+                } else if (card.id.equals("customCape")) { cfg.customCape = !cfg.customCape; card.active = cfg.customCape; }
+                else if (card.id.equals("wings")) { cfg.wings = !cfg.wings; card.active = cfg.wings; }
+                else if (card.id.equals("hats")) { cfg.hats = !cfg.hats; card.active = cfg.hats; }
+                else if (card.id.equals("nametags")) { cfg.nametags = !cfg.nametags; card.active = cfg.nametags; }
+                else if (card.id.equals("zoom")) { cfg.zoom = !cfg.zoom; card.active = cfg.zoom; }
+                else if (card.id.equals("antiAfk")) { cfg.antiAfk = !cfg.antiAfk; card.active = cfg.antiAfk; }
+                else if (card.id.equals("itemScroller")) { cfg.itemScroller = !cfg.itemScroller; card.active = cfg.itemScroller; }
+                else if (card.id.equals("skinPhoto")) { cfg.skinPhoto = !cfg.skinPhoto; card.active = cfg.skinPhoto; }
+                else if (card.id.equals("trailParticles")) { cfg.trailParticles = !cfg.trailParticles; card.active = cfg.trailParticles; }
+
+                cfg.save();
+                return true;
+            }
+        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
