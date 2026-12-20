@@ -35,7 +35,7 @@ public class Ma0zVisualsClient implements ClientModInitializer {
                 }
             }
             RenderModule.tick(client);
-            // ItemScroller временно отключён, чтобы не крашило
+            // ItemScrollerModule.tick(client); — отключено
         });
 
         PlayerModule.init();
