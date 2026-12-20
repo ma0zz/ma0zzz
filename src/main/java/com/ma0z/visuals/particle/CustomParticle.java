@@ -14,7 +14,7 @@ public class CustomParticle extends SpriteBillboardParticle {
                              double vx, double vy, double vz,
                              FabricSpriteProvider sprites, float size) {
         super(world, x, y, z, vx, vy, vz);
-        this.setSprite(sprites.getRandom());
+        this.setSprite(sprites.getSprite(world.random));
         this.scale = size;
         this.maxAge = 20;
         this.velocityX = vx;
@@ -32,7 +32,6 @@ public class CustomParticle extends SpriteBillboardParticle {
         return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
     }
 
-    // Фабрика для регистрации в 1.21.4
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final FabricSpriteProvider sprites;
 
@@ -41,9 +40,9 @@ public class CustomParticle extends SpriteBillboardParticle {
         }
 
         @Override
-        public CustomParticle create(SimpleParticleType type, ClientWorld world,
-                                     double x, double y, double z,
-                                     double vx, double vy, double vz) {
+        public CustomParticle createParticle(SimpleParticleType type, ClientWorld world,
+                                             double x, double y, double z,
+                                             double vx, double vy, double vz) {
             return new CustomParticle(world, x, y, z, vx, vy, vz, sprites,
                     Ma0zVisualsClient.config.particleSize);
         }
