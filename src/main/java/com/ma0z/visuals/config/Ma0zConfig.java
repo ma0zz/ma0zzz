@@ -21,18 +21,15 @@ public class Ma0zConfig {
     public String skinPhotoFile = "1.png";
     public String particleType = "star.png";
 
-    // Цвета
     public int tintColor = 0xFFFFFF;
     public int borderColor = 0xFF26262E;
     public int accentColor = 0xFFE85B7A;
     public int submenuColor = 0xFF141418;
 
-    // Размеры и прочее
     public float particleSize = 1.0f;
     public float wingScale = 1.0f;
     public int theme = 0;
 
-    // Оформление окна меню
     public int menuCornerRadius = 10;
     public float menuBlur = 0.0f;
     public String menuBackground = "";
