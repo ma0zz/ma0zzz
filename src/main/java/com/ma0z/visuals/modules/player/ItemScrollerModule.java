@@ -14,7 +14,7 @@ public class ItemScrollerModule {
 
     public static void tick(MinecraftClient client) {
         if (!Ma0zVisualsClient.config.itemScroller) return;
-        if (client.player == null) return;
+        if (client.player == null || client.interactionManager == null) return;
 
         if (!(client.currentScreen instanceof HandledScreen<?> screen)) {
             sourceSlot = -1;
@@ -25,28 +25,22 @@ public class ItemScrollerModule {
         boolean leftPressed = GLFW.glfwGetMouseButton(
                 client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 
-        double mouseX = client.mouse.getX() * (double) client.getWindow().getScaledWidth() / (double) client.getWindow().getWidth();
-        double mouseY = client.mouse.getY() * (double) client.getWindow().getScaledHeight() / (double) client.getWindow().getHeight();
-
-        HandledScreenAccessor accessor = (HandledScreenAccessor) screen;
+        // Слот под курсором — Майнкрафт сам его обновляет
+        Slot focused = ((HandledScreenAccessor) screen).getFocusedSlot();
 
         if (leftPressed && !wasLeftPressed) {
-            Slot focused = accessor.invokeGetSlotAt(mouseX, mouseY);
             if (focused != null) sourceSlot = focused.id;
         }
 
-        if (leftPressed && sourceSlot != -1) {
-            Slot focused = accessor.invokeGetSlotAt(mouseX, mouseY);
-            if (focused != null && focused.id != sourceSlot && focused.hasStack()) {
-                client.interactionManager.clickSlot(
-                        screen.getScreenHandler().syncId,
-                        sourceSlot,
-                        0,
-                        SlotActionType.QUICK_MOVE,
-                        client.player
-                );
-                sourceSlot = focused.id;
-            }
+        if (leftPressed && sourceSlot != -1 && focused != null && focused.id != sourceSlot && focused.hasStack()) {
+            client.interactionManager.clickSlot(
+                    screen.getScreenHandler().syncId,
+                    sourceSlot,
+                    0,
+                    SlotActionType.QUICK_MOVE,
+                    client.player
+            );
+            sourceSlot = focused.id;
         }
 
         if (!leftPressed) sourceSlot = -1;
