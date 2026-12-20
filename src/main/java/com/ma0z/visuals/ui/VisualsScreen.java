@@ -56,7 +56,7 @@ public class VisualsScreen extends Screen {
     private final List<Integer> themeBgX = new ArrayList<>();
     private final List<Integer> themeBgY = new ArrayList<>();
 
-    private int winX, winY, winW = 620, winH = 440;
+    private int winX, winY, winW = 600, winH = 420;
     private String activeSlider = null;
 
     public VisualsScreen() {
@@ -67,7 +67,7 @@ public class VisualsScreen extends Screen {
         int t = Ma0zVisualsClient.config.theme;
         if (t == 1) { bg = 0xFF120D0D; panel = 0xFF1C1414; border = 0xFF3A2626; accent = 0xFFE85B5B; }
         else if (t == 2) { bg = 0xFF0D0F1A; panel = 0xFF141A2A; border = 0xFF26324A; accent = 0xFF3B6BE8; }
-        else { bg = 0xFF0D0D10; panel = 0xFF141418; border = Ma0zVisualsClient.config.borderColor; accent = Ma0zVisualsClient.config.accentColor; }
+        else { bg = 0xFF0F1115; panel = 0xFF161A20; border = Ma0zVisualsClient.config.borderColor; accent = Ma0zVisualsClient.config.accentColor; }
     }
 
     @Override
@@ -82,8 +82,8 @@ public class VisualsScreen extends Screen {
         cards.clear();
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
-        int cardW = 200, cardH = 56;
-        int startX = winX + 160, startY = winY + 90;
+        int cardW = 190, cardH = 44;
+        int startX = winX + 160, startY = winY + 80;
         int col = 0, row = 0;
 
         Object[][] data;
@@ -115,7 +115,7 @@ public class VisualsScreen extends Screen {
 
         for (Object[] d : data) {
             int x = startX + col * (cardW + 10);
-            int y = startY + row * (cardH + 10);
+            int y = startY + row * (cardH + 8);
             cards.add(new CardWidget(x, y, cardW, cardH,
                     (String) d[0], (String) d[1], (String) d[2],
                     (boolean) d[3], (boolean) d[4]));
@@ -150,47 +150,44 @@ public class VisualsScreen extends Screen {
         applyTheme();
         ctx.fill(0, 0, this.width, this.height, 0xCC000000);
 
-        int radius = Ma0zVisualsClient.config.menuCornerRadius;
-        drawRoundedRect(ctx, winX, winY, winW, winH, panel, radius);
+        int radius = 8;
+        ctx.fill(winX, winY, winX + winW, winY + winH, panel);
 
         if (panelTarget) panelAnim = Math.min(1f, panelAnim + delta * 8f);
         else panelAnim = Math.max(0f, panelAnim - delta * 8f);
 
-        int sidebarW = 140;
+        int sidebarW = 130;
         ctx.fill(winX + 1, winY + 1, winX + sidebarW, winY + winH - 1, panel);
-        ctx.drawText(this.textRenderer, "ma0z visuals", winX + 14, winY + 12, 0xFFFFFFFF, true);
+        ctx.drawText(this.textRenderer, "ma0z visuals", winX + 12, winY + 12, 0xFFFFFFFF, true);
 
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
-        int gy = winY + 50;
+        int gy = winY + 46;
         for (String g : groups) {
             boolean active = g.equals(activeGroup);
-            if (active) ctx.fill(winX + 6, gy - 3, winX + sidebarW - 6, gy + 21, accent | 0xFF000000);
-            ctx.drawText(this.textRenderer, getIcon(g), winX + 12, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
-            ctx.drawText(this.textRenderer, g, winX + 30, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
-            gy += 30;
+            if (active) ctx.fill(winX + 6, gy - 3, winX + sidebarW - 6, gy + 15, accent | 0xFF000000);
+            ctx.drawText(this.textRenderer, getIcon(g), winX + 10, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
+            ctx.drawText(this.textRenderer, g, winX + 26, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
+            gy += 26;
         }
 
-        ctx.drawText(this.textRenderer, activeGroup, winX + sidebarW + 12, winY + 14, 0xFFFFFFFF, true);
-        ctx.fill(winX + winW - 220, winY + 10, winX + winW - 40, winY + 30, border);
-        ctx.drawText(this.textRenderer, "Поиск", winX + winW - 212, winY + 16, 0xFF777777, false);
-        ctx.drawText(this.textRenderer, "⚙", winX + winW - 26, winY + 14, 0xFFAAAAAA, false);
-
-        String status = SkinPhotoUtil.hasPhoto() ? "Фото: загружено" : "Фото: не выбрано";
-        ctx.drawText(this.textRenderer, status, winX + sidebarW + 12, winY + 44, 0xFFAAAAAA, false);
+        ctx.drawText(this.textRenderer, activeGroup, winX + sidebarW + 12, winY + 12, 0xFFFFFFFF, true);
+        ctx.fill(winX + winW - 180, winY + 8, winX + winW - 30, winY + 26, border);
+        ctx.drawText(this.textRenderer, "Поиск", winX + winW - 172, winY + 13, 0xFF777777, false);
+        ctx.drawText(this.textRenderer, "⚙", winX + winW - 22, winY + 12, 0xFFAAAAAA, false);
 
         for (CardWidget card : cards) {
             card.render(ctx, this.textRenderer, mouseX, mouseY, border, accent);
         }
 
         if (selectedCardId != null && panelAnim > 0.01f) {
-            int subW = 220, subH = 360;
+            int subW = 200, subH = 300;
             int subX = winX + winW + 10;
             int subY = winY;
             int offset = (int) ((1f - panelAnim) * 30);
             subX += offset;
 
             int subColor = Ma0zVisualsClient.config.submenuColor | 0xFF000000;
-            drawRoundedRect(ctx, subX, subY, subW, subH, subColor, radius);
+            ctx.fill(subX, subY, subX + subW, subY + subH, subColor);
             ctx.drawText(this.textRenderer, selectedCardId, subX + 8, subY + 8, 0xFFFFFFFF, true);
 
             if (selectedCardId.equals("skinPhoto")) {
@@ -343,13 +340,14 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        ctx.drawText(this.textRenderer, "ma0zzz", winX + 14, winY + winH - 30, 0xFFFFFFFF, true);
-        ctx.drawText(this.textRenderer, "User", winX + 14, winY + winH - 18, 0xFF777777, false);
+        ctx.drawText(this.textRenderer, "ma0zzz", winX + 12, winY + winH - 30, 0xFFFFFFFF, true);
+        ctx.drawText(this.textRenderer, "User", winX + 12, winY + winH - 18, 0xFF777777, false);
 
-        ctx.drawText(this.textRenderer, "Выйти", winX + sidebarW + 14, winY + winH - 24, 0xFFFF5555, false);
+        ctx.fill(winX + winW - 80, winY + winH - 30, winX + winW - 16, winY + winH - 10, 0xFF2A1418);
+        ctx.drawText(this.textRenderer, "Выйти", winX + winW - 66, winY + winH - 24, 0xFFFF5555, false);
 
         ctx.drawText(this.textRenderer, "Мод косметический. Проверяй правила сервера.",
-                winX + sidebarW + 70, winY + winH - 24, 0xFFFF6666, false);
+                winX + sidebarW + 12, winY + winH - 18, 0xFFFF6666, false);
     }
 
     private String getIcon(String group) {
@@ -386,21 +384,6 @@ public class VisualsScreen extends Screen {
         ctx.fill(x + currentHue, y - 2, x + currentHue + 3, y + h + 2, 0xFFFFFFFF);
     }
 
-    private void drawRoundedRect(DrawContext ctx, int x, int y, int w, int h, int color, int r) {
-        int rr = Math.min(r, Math.min(w, h) / 2);
-        if (rr <= 0) { ctx.fill(x, y, x + w, y + h, color); return; }
-        ctx.fill(x + rr, y, x + w - rr, y + h, color);
-        ctx.fill(x, y + rr, x + w, y + h - rr, color);
-        int bgColor = 0xCC000000;
-        for (int i = 0; i < rr; i++) {
-            int cut = rr - i;
-            ctx.fill(x + i, y + i, x + i + cut, y + i + 1, bgColor);
-            ctx.fill(x + w - i - cut, y + i, x + w - i, y + i + 1, bgColor);
-            ctx.fill(x + i, y + h - i - 1, x + i + cut, y + h - i, bgColor);
-            ctx.fill(x + w - i - cut, y + h - i - 1, x + w - i, y + h - i, bgColor);
-        }
-    }
-
     private boolean isSlider(int x, int y, int w, double mx, double my) {
         return mx >= x && mx <= x + w && my >= y - 6 && my <= y + 12;
     }
@@ -434,33 +417,32 @@ public class VisualsScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         activeSlider = null;
+        int sidebarW = 130;
 
-        int sidebarW = 140;
-
-        if (mouseX >= winX + sidebarW + 10 && mouseX <= winX + sidebarW + 70 &&
-                mouseY >= winY + winH - 32 && mouseY <= winY + winH - 12) {
+        if (mouseX >= winX + winW - 80 && mouseX <= winX + winW - 16 &&
+                mouseY >= winY + winH - 30 && mouseY <= winY + winH - 10) {
             this.close();
             return true;
         }
 
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
-        int gy = winY + 50;
+        int gy = winY + 46;
         for (String g : groups) {
             if (mouseX >= winX + 6 && mouseX <= winX + sidebarW - 6 &&
-                    mouseY >= gy - 3 && mouseY <= gy + 21) {
+                    mouseY >= gy - 3 && mouseY <= gy + 15) {
                 activeGroup = g;
                 selectedCardId = null;
                 panelTarget = false;
                 buildCards();
                 return true;
             }
-            gy += 30;
+            gy += 26;
         }
 
         if (selectedCardId != null) {
             int subX = winX + winW + 10;
             int subY = winY;
-            int subW = 220;
+            int subW = 200;
 
             if (selectedCardId.equals("skinPhoto")) {
                 for (int i = 0; i < skinPhotos.size(); i++) {
@@ -652,7 +634,6 @@ public class VisualsScreen extends Screen {
                 else if (card.id.equals("itemScroller")) { cfg.itemScroller = !cfg.itemScroller; card.active = cfg.itemScroller; }
                 else if (card.id.equals("skinPhoto")) { cfg.skinPhoto = !cfg.skinPhoto; card.active = cfg.skinPhoto; }
                 else if (card.id.equals("trailParticles")) { cfg.trailParticles = !cfg.trailParticles; card.active = cfg.trailParticles; }
-
                 cfg.save();
                 return true;
             }
@@ -664,7 +645,7 @@ public class VisualsScreen extends Screen {
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (activeSlider != null && selectedCardId != null) {
             int subX = winX + winW + 10;
-            int subW = 220;
+            int subW = 200;
             float rel = (float) ((mouseX - (subX + 8)) / (subW - 16));
             rel = Math.max(0f, Math.min(1f, rel));
 
