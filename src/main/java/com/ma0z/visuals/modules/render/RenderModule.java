@@ -4,6 +4,7 @@ import com.ma0z.visuals.Ma0zVisualsClient;
 import com.ma0z.visuals.particle.ModParticles;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
+import net.minecraft.particle.SimpleParticleType;
 
 public class RenderModule {
     private static float zoomCurrent = 1.0f;
@@ -33,8 +34,13 @@ public class RenderModule {
         float size = Ma0zVisualsClient.config.particleSize;
         int count = Math.max(1, (int) (size * 4));
 
+        SimpleParticleType particle = ModParticles.CUSTOM;
+        if (Ma0zVisualsClient.config.particleFile.equals("custom2.png")) {
+            particle = ModParticles.CUSTOM2;
+        }
+
         for (int i = 0; i < count; i++) {
-            client.world.addParticle(ModParticles.CUSTOM,
+            client.world.addParticle(particle,
                     x + (Math.random() - 0.5) * 0.8,
                     y + (Math.random() - 0.5) * 0.8,
                     z + (Math.random() - 0.5) * 0.8,
