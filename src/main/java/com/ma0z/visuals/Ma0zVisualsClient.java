@@ -1,6 +1,8 @@
 package com.ma0z.visuals;
 
 import com.ma0z.visuals.config.Ma0zConfig;
+import com.ma0z.visuals.modules.player.ItemScrollerModule;
+import com.ma0z.visuals.modules.player.PlayerModule;
 import com.ma0z.visuals.modules.render.RenderModule;
 import com.ma0z.visuals.ui.VisualsScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -18,7 +20,6 @@ public class Ma0zVisualsClient implements ClientModInitializer {
     public void onInitializeClient() {
         config = Ma0zConfig.load();
 
-        // Кнопка открытия меню — Right Shift
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.ma0zvisuals.menu",
                 InputUtil.Type.KEYSYM,
@@ -33,8 +34,10 @@ public class Ma0zVisualsClient implements ClientModInitializer {
                 }
             }
 
-            // Рендер/частицы каждый тик
             RenderModule.tick(client);
+            ItemScrollerModule.tick(client);
         });
+
+        PlayerModule.init();
     }
 }
