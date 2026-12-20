@@ -34,10 +34,13 @@ public class RenderModule {
         float size = Ma0zVisualsClient.config.particleSize;
         int count = Math.max(1, (int) (size * 4));
 
-        SimpleParticleType particle = ModParticles.CUSTOM;
-        if (Ma0zVisualsClient.config.particleFile.equals("custom2.png")) {
-            particle = ModParticles.CUSTOM2;
-        }
+        SimpleParticleType particle = switch (Ma0zVisualsClient.config.particleFile) {
+            case "custom2.png" -> ModParticles.CUSTOM2;
+            case "custom3.png" -> ModParticles.CUSTOM3;
+            case "custom4.png" -> ModParticles.CUSTOM4;
+            case "custom5.png" -> ModParticles.CUSTOM5;
+            default -> ModParticles.CUSTOM;
+        };
 
         for (int i = 0; i < count; i++) {
             client.world.addParticle(particle,
