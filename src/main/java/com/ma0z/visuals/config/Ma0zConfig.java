@@ -20,15 +20,23 @@ public class Ma0zConfig {
 
     public String skinPhotoFile = "1.png";
     public String particleType = "star.png";
-    public int tintColor = 0xFFFFFF;
 
+    // Цвета
+    public int tintColor = 0xFFFFFF;
+    public int borderColor = 0xFF26262E;
+    public int accentColor = 0xFFE85B7A;
+    public int submenuColor = 0xFF141418;
+
+    // Размеры и прочее
     public float particleSize = 1.0f;
     public float wingScale = 1.0f;
-    public int wingColor = 0xFFFFFF;
-    public int hatColor = 0xFFFFFF;
-
-    // Тема меню: 0 = dark, 1 = red, 2 = blue
     public int theme = 0;
+
+    // Оформление окна меню
+    public int menuCornerRadius = 10;
+    public float menuBlur = 0.0f;
+    public String menuBackground = "";
+    public boolean blurEnabled = false;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File FILE = new File(
