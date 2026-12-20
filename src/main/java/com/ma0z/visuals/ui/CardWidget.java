@@ -7,11 +7,14 @@ public class CardWidget {
     public final int x, y, w, h;
     public final String id, title, subtitle;
     public boolean active;
+    public boolean showGear;
 
-    public CardWidget(int x, int y, int w, int h, String id, String title, String subtitle, boolean active) {
+    public CardWidget(int x, int y, int w, int h, String id, String title, String subtitle,
+                      boolean active, boolean showGear) {
         this.x = x; this.y = y; this.w = w; this.h = h;
         this.id = id; this.title = title; this.subtitle = subtitle;
         this.active = active;
+        this.showGear = showGear;
     }
 
     public void render(DrawContext ctx, TextRenderer tr, int mouseX, int mouseY) {
@@ -29,8 +32,9 @@ public class CardWidget {
         ctx.drawText(tr, active ? "ВКЛ" : "ВЫКЛ", x + w - 30, y + 8,
                 active ? 0xFFE85B7A : 0xFF555555, false);
 
-        // Шестерёнка в правом нижнем углу карточки
-        ctx.drawText(tr, "⚙", x + w - 14, y + h - 14, 0xFFAAAAAA, false);
+        if (showGear) {
+            ctx.drawText(tr, "⚙", x + w - 14, y + h - 14, 0xFFAAAAAA, false);
+        }
     }
 
     public boolean mouseClicked(double mx, double my) {
@@ -38,6 +42,7 @@ public class CardWidget {
     }
 
     public boolean gearClicked(double mx, double my) {
+        if (!showGear) return false;
         return mx >= x + w - 18 && mx <= x + w && my >= y + h - 18 && my <= y + h;
     }
 }
