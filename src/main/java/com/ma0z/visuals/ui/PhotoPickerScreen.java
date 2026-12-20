@@ -80,7 +80,6 @@ public class PhotoPickerScreen extends Screen {
                 isParticle ? "Выбери частицу" : "Выбери фото скина",
                 20, 15, 0xFFFFFFFF, true);
 
-        // Палитра цветов
         int[] colors = {0xFFFFFF, 0xFF5555, 0x55FF55, 0x5555FF, 0xFFFF55, 0xFF55FF};
         for (int i = 0; i < colors.length; i++) {
             int cx = 20 + i * 22;
@@ -97,7 +96,10 @@ public class PhotoPickerScreen extends Screen {
             int y = tileY.get(i);
             ctx.fill(x - 2, y - 2, x + 66, y + 66, PANEL);
             ctx.fill(x - 1, y - 1, x + 65, y + 65, BORDER);
-            ctx.drawTexture(textures.get(i), x, y, 64, 64, 0, 0, 64, 64, 64, 64);
+            // В 1.21.4 drawTexture требует рендер-слой.
+            // Используем ванильный слой GUI (RenderLayer::getGuiTextured).
+            ctx.drawTexture(net.minecraft.client.render.RenderLayer::getGuiTextured,
+                    textures.get(i), x, y, 0f, 0f, 64, 64, 64, 64, 64, 64);
             String name = files.get(i).getName();
             if (name.length() > 10) name = name.substring(0, 10) + "..";
             ctx.drawText(this.textRenderer, name, x, y + 68, 0xFFAAAAAA, false);
