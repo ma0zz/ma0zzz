@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class Ma0zConfig {
+    // Флаги функций (по умолчанию выключены)
     public boolean skinPhoto = false;
     public boolean customCape = false;
     public boolean wings = false;
@@ -20,34 +21,43 @@ public class Ma0zConfig {
     public boolean itemScroller = false;
     public boolean keybindOverlay = false;
 
+    // Skin Photo
     public String skinPhotoFile = "1.png";
     public float skinPhotoScale = 1.0f;
 
+    // Custom Cape
     public String capeFile = "1.png";
 
+    // Wings
     public String wingsModel = "model1";
     public int wingsColor = 0xFFFFFF;
     public float wingsScale = 1.0f;
 
+    // Hats
     public String hatModel = "hat1";
     public int hatColor = 0xFFFFFF;
 
+    // Trail Particles
     public String particleFile = "star.png";
     public int particleColor = 0xFFFFFF;
     public float particleSize = 1.0f;
 
+    // Nametags
     public float nametagSize = 1.0f;
     public int nametagColor = 0xFFFFFF;
 
+    // Zoom
     public float zoomSmoothness = 0.5f;
     public float zoomDistance = 1.5f;
 
+    // Themes / Menu
     public int theme = 0;
     public String menuBackground = "";
     public float menuBlur = 0.0f;
     public int menuCornerRadius = 10;
     public int submenuColor = 0xFF141418;
 
+    // Цвета меню
     public int tintColor = 0xFFFFFF;
     public int borderColor = 0xFF26262E;
     public int accentColor = 0xFFE85B7A;
@@ -66,22 +76,7 @@ public class Ma0zConfig {
         }
         try (FileReader reader = new FileReader(FILE)) {
             Ma0zConfig cfg = GSON.fromJson(reader, Ma0zConfig.class);
-            // Принудительно выключаем визуалы и itemScroller при загрузке,
-            // чтобы старые конфиги не включали всё сразу.
-            if (cfg != null) {
-                cfg.skinPhoto = false;
-                cfg.customCape = false;
-                cfg.wings = false;
-                cfg.hats = false;
-                cfg.trailParticles = false;
-                cfg.itemScroller = false;
-                cfg.nametags = false;
-                cfg.zoom = false;
-                cfg.antiAfk = false;
-                cfg.save();
-                return cfg;
-            }
-            return new Ma0zConfig();
+            return cfg != null ? cfg : new Ma0zConfig();
         } catch (Exception e) {
             return new Ma0zConfig();
         }
