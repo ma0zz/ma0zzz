@@ -146,7 +146,6 @@ public class VisualsScreen extends Screen {
 
         int radius = Ma0zVisualsClient.config.menuCornerRadius;
         drawRoundedRect(ctx, winX, winY, winW, winH, panel, radius);
-        drawRoundedBorder(ctx, winX, winY, winW, winH, border, radius);
 
         if (panelTarget) panelAnim = Math.min(1f, panelAnim + delta * 8f);
         else panelAnim = Math.max(0f, panelAnim - delta * 8f);
@@ -174,7 +173,6 @@ public class VisualsScreen extends Screen {
             card.render(ctx, this.textRenderer, mouseX, mouseY, border, accent);
         }
 
-        // Подменю справа от окна
         if (selectedCardId != null && panelAnim > 0.01f) {
             int subW = 190;
             int subH = 280;
@@ -185,7 +183,6 @@ public class VisualsScreen extends Screen {
 
             int subColor = Ma0zVisualsClient.config.submenuColor;
             drawRoundedRect(ctx, subX, subY, subW, subH, subColor, radius);
-            drawRoundedBorder(ctx, subX, subY, subW, subH, border, radius);
 
             ctx.drawText(this.textRenderer, selectedCardId, subX + 8, subY + 8, 0xFFFFFFFF, true);
 
@@ -222,8 +219,7 @@ public class VisualsScreen extends Screen {
                 ctx.drawText(this.textRenderer, "Модель", subX + 8, subY + 34, 0xFFAAAAAA, false);
                 String[] models = {"model1", "model2", "model3"};
                 for (int i = 0; i < models.length; i++) {
-                    int bx = subX + 8 + i * 60;
-                    int by = subY + 50;
+                    int bx = subX + 8 + i * 60, by = subY + 50;
                     ctx.fill(bx, by, bx + 54, by + 20, border);
                     ctx.drawText(this.textRenderer, models[i], bx + 6, by + 6, 0xFFFFFFFF, false);
                 }
@@ -238,8 +234,7 @@ public class VisualsScreen extends Screen {
                 ctx.drawText(this.textRenderer, "Модель", subX + 8, subY + 34, 0xFFAAAAAA, false);
                 String[] models = {"hat1", "hat2", "hat3"};
                 for (int i = 0; i < models.length; i++) {
-                    int bx = subX + 8 + i * 60;
-                    int by = subY + 50;
+                    int bx = subX + 8 + i * 60, by = subY + 50;
                     ctx.fill(bx, by, bx + 54, by + 20, border);
                     ctx.drawText(this.textRenderer, models[i], bx + 6, by + 6, 0xFFFFFFFF, false);
                 }
@@ -306,8 +301,10 @@ public class VisualsScreen extends Screen {
                 drawHueSlider(ctx, subX + 8, subY + 234, subW - 16, 12, Ma0zVisualsClient.config.submenuColor);
             } else if (selectedCardId.equals("keybinds")) {
                 ctx.drawText(this.textRenderer, "Оверлей кнопок", subX + 8, subY + 34, 0xFFAAAAAA, false);
-                ctx.fill(subX + 8, subY + 50, subX + 48, subY + 70, Ma0zVisualsClient.config.keybindOverlay ? accent : border);
-                ctx.drawText(this.textRenderer, Ma0zVisualsClient.config.keybindOverlay ? "ВКЛ" : "ВЫКЛ",
+                ctx.fill(subX + 8, subY + 50, subX + 48, subY + 70,
+                        Ma0zVisualsClient.config.keybindOverlay ? accent : border);
+                ctx.drawText(this.textRenderer,
+                        Ma0zVisualsClient.config.keybindOverlay ? "ВКЛ" : "ВЫКЛ",
                         subX + 14, subY + 56, 0xFFFFFFFF, false);
             }
         }
@@ -334,18 +331,25 @@ public class VisualsScreen extends Screen {
         ctx.fill(x + currentHue, y - 2, x + currentHue + 3, y + h + 2, 0xFFFFFFFF);
     }
 
+    // Реальное скругление: рисуем прямоугольник и срезаем углы цветом фона
     private void drawRoundedRect(DrawContext ctx, int x, int y, int w, int h, int color, int r) {
         int rr = Math.min(r, Math.min(w, h) / 2);
+        if (rr <= 0) {
+            ctx.fill(x, y, x + w, y + h, color);
+            return;
+        }
         ctx.fill(x + rr, y, x + w - rr, y + h, color);
         ctx.fill(x, y + rr, x + w, y + h - rr, color);
-        if (rr > 0) ctx.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
-    }
 
-    private void drawRoundedBorder(DrawContext ctx, int x, int y, int w, int h, int color, int r) {
-        ctx.fill(x, y, x + w, y + 1, color);
-        ctx.fill(x, y + h - 1, x + w, y + h, color);
-        ctx.fill(x, y, x + 1, y + h, color);
-        ctx.fill(x + w - 1, y, x + w, y + h, color);
+        // Срезаем углы (рисуем треугольники фоном)
+        int bgColor = 0xCC000000;
+        for (int i = 0; i < rr; i++) {
+            int cut = rr - i;
+            ctx.fill(x + i, y + i, x + i + cut, y + i + 1, bgColor);
+            ctx.fill(x + w - i - cut, y + i, x + w - i, y + i + 1, bgColor);
+            ctx.fill(x + i, y + h - i - 1, x + i + cut, y + h - i, bgColor);
+            ctx.fill(x + w - i - cut, y + h - i - 1, x + w - i, y + h - i, bgColor);
+        }
     }
 
     @Override
@@ -370,7 +374,6 @@ public class VisualsScreen extends Screen {
             gy += 26;
         }
 
-        // Клики в подменю
         if (selectedCardId != null) {
             int subX = winX + winW + 10;
             int subY = winY;
@@ -522,7 +525,8 @@ public class VisualsScreen extends Screen {
                 int palX = subX + 8, palY = subY + 234, palW = subW - 16;
                 if (mouseY >= palY && mouseY <= palY + 12 && mouseX >= palX && mouseX <= palX + palW) {
                     float hue = (float) ((mouseX - palX) / palW);
-                    Ma0zVisualsClient.config.submenuColor = 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.2f, 0.15f) & 0xFFFFFF);
+                    Ma0zVisualsClient.config.submenuColor = 0xFF000000 |
+                            (java.awt.Color.HSBtoRGB(hue, 0.2f, 0.15f) & 0xFFFFFF);
                     Ma0zVisualsClient.config.save();
                     return true;
                 }
@@ -536,7 +540,6 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        // Карточки
         Ma0zConfig cfg = Ma0zVisualsClient.config;
         for (CardWidget card : cards) {
             if (card.gearClicked(mouseX, mouseY)) {
