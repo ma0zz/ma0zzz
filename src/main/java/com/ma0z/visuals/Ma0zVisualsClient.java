@@ -21,7 +21,12 @@ import java.io.FileInputStream;
 
 public class Ma0zVisualsClient implements ClientModInitializer {
     public static final String MOD_ID = "ma0zvisuals";
-    public static final Identifier SKINPHOTO_ID = Identifier.of(MOD_ID, "textures/entity/skinphoto.png");
+
+    public static final Identifier TEX_SKINPHOTO = Identifier.of(MOD_ID, "textures/entity/skinphoto.png");
+    public static final Identifier TEX_WINGS = Identifier.of(MOD_ID, "textures/entity/wings.png");
+    public static final Identifier TEX_CAPE = Identifier.of(MOD_ID, "textures/entity/cape.png");
+    public static final Identifier TEX_HAT = Identifier.of(MOD_ID, "textures/entity/hat.png");
+
     public static Ma0zConfig config;
     private static KeyBinding openMenuKey;
 
@@ -47,18 +52,24 @@ public class Ma0zVisualsClient implements ClientModInitializer {
 
         PlayerModule.init();
         ModParticles.init();
-        reloadSkinPhoto();
+        reloadAllTextures();
     }
 
-    // Загружает выбранное фото из папки skinphotos в текстуру
-    public static void reloadSkinPhoto() {
+    public static void reloadAllTextures() {
+        loadConfigTexture("config/ma0zvisuals/skinphotos/" + config.skinPhotoFile, TEX_SKINPHOTO);
+        loadConfigTexture("config/ma0zvisuals/capes/" + config.capeFile, TEX_CAPE);
+        loadConfigTexture("config/ma0zvisuals/wings/" + config.wingsFile, TEX_WINGS);
+        loadConfigTexture("config/ma0zvisuals/hats/" + config.hatFile, TEX_HAT);
+    }
+
+    private static void loadConfigTexture(String path, Identifier id) {
         try {
-            File f = new File("config/ma0zvisuals/skinphotos/" + config.skinPhotoFile);
+            File f = new File(path);
             if (!f.exists()) return;
             try (FileInputStream fis = new FileInputStream(f)) {
                 NativeImage img = NativeImage.read(fis);
                 NativeImageBackedTexture tex = new NativeImageBackedTexture(img);
-                MinecraftClient.getInstance().getTextureManager().registerTexture(SKINPHOTO_ID, tex);
+                MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
             }
         } catch (Exception e) {
             e.printStackTrace();
