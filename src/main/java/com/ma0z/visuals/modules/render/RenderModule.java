@@ -1,9 +1,9 @@
 package com.ma0z.visuals.modules.render;
 
 import com.ma0z.visuals.Ma0zVisualsClient;
+import com.ma0z.visuals.particle.ModParticles;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
-import net.minecraft.particle.ParticleTypes;
 
 public class RenderModule {
     private static float zoomCurrent = 1.0f;
@@ -23,7 +23,6 @@ public class RenderModule {
         }
     }
 
-    // Вызывается при ударе по сущности. target — тот, кого ударили.
     public static void onAttack(MinecraftClient client, Entity target) {
         if (client.player == null || client.world == null || target == null) return;
         if (!Ma0zVisualsClient.config.trailParticles) return;
@@ -35,7 +34,7 @@ public class RenderModule {
         int count = Math.max(1, (int) (size * 4));
 
         for (int i = 0; i < count; i++) {
-            client.world.addParticle(ParticleTypes.CRIT,
+            client.world.addParticle(ModParticles.CUSTOM,
                     x + (Math.random() - 0.5) * 0.8,
                     y + (Math.random() - 0.5) * 0.8,
                     z + (Math.random() - 0.5) * 0.8,
