@@ -19,7 +19,7 @@ import java.util.List;
 public class VisualsScreen extends Screen {
     private int bg, panel, border, accent;
 
-    private final List<CardWidget> cards = new ArrayList<>();
+    private final List<ToggleWidget> toggles = new ArrayList<>();
     private String activeGroup = "Cosmetics";
     private String selectedCardId = null;
 
@@ -47,8 +47,6 @@ public class VisualsScreen extends Screen {
     private final List<Integer> themeBgY = new ArrayList<>();
 
     private int winX, winY, winW = 560, winH = 420;
-
-    // Активный ползунок
     private String activeSlider = null;
 
     public VisualsScreen() {
@@ -67,67 +65,43 @@ public class VisualsScreen extends Screen {
         applyTheme();
         winX = (this.width - winW) / 2;
         winY = (this.height - winH) / 2;
-        buildCards();
+        buildToggles();
     }
 
-    private void buildCards() {
-        cards.clear();
+    private void buildToggles() {
+        toggles.clear();
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
-        int cardW = 140, cardH = 48;
-        int startX = winX + 150, startY = winY + 70;
-        int col = 0, row = 0;
+        int x = winX + 20;
+        int y = winY + 70;
+        int w = winW - 40;
+        int h = 28;
 
-        Object[][] data;
         if (activeGroup.equals("Cosmetics")) {
-            data = new Object[][]{
-                    {"skinPhoto", "Skin Photo", "Фото на скин", cfg.skinPhoto, true},
-                    {"customCape", "Custom Cape", "Плащ", cfg.customCape, true},
-                    {"wings", "Wings", "Крылья", cfg.wings, true},
-                    {"hats", "Hats", "Шляпы", cfg.hats, true},
-                    {"trailParticles", "Trail Particles", "Частицы", cfg.trailParticles, true}
-            };
+            toggles.add(new ToggleWidget(x, y, w, h, "Skin Photo", cfg.skinPhoto)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Custom Cape", cfg.customCape)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Wings", cfg.wings)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Hats", cfg.hats)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Trail Particles", cfg.trailParticles));
         } else if (activeGroup.equals("Render")) {
-            data = new Object[][]{
-                    {"nametags", "Nametags", "Ники", cfg.nametags, true},
-                    {"zoom", "Zoom", "Приближение", cfg.zoom, true}
-            };
+            toggles.add(new ToggleWidget(x, y, w, h, "Nametags", cfg.nametags)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Zoom", cfg.zoom));
         } else if (activeGroup.equals("Player")) {
-            data = new Object[][]{
-                    {"antiAfk", "Anti AFK", "Микро-поворот", cfg.antiAfk, true},
-                    {"itemScroller", "Item Scroller", "Быстрый скролл", cfg.itemScroller, true}
-            };
+            toggles.add(new ToggleWidget(x, y, w, h, "Anti AFK", cfg.antiAfk)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Item Scroller", cfg.itemScroller));
         } else {
-            data = new Object[][]{
-                    {"configs", "Configs", "Конфиги", true, false},
-                    {"themes", "Themes", "Темы", false, true},
-                    {"keybinds", "Keybinds", "Клавиши", false, true}
-            };
-        }
-
-        for (Object[] d : data) {
-            int x = startX + col * (cardW + 10);
-            int y = startY + row * (cardH + 10);
-            cards.add(new CardWidget(x, y, cardW, cardH,
-                    (String) d[0], (String) d[1], (String) d[2],
-                    (boolean) d[3], (boolean) d[4]));
-            col++;
-            if (col >= 2) { col = 0; row++; }
+            toggles.add(new ToggleWidget(x, y, w, h, "Themes", false)); y += h + 6;
+            toggles.add(new ToggleWidget(x, y, w, h, "Keybinds", false));
         }
     }
 
     private void loadFolder(String path, List<File> files, List<Identifier> tex,
                             List<Integer> xs, List<Integer> ys, String prefix) {
-        files.clear();
-        tex.clear();
-        xs.clear();
-        ys.clear();
-
+        files.clear(); tex.clear(); xs.clear(); ys.clear();
         File folder = new File(path);
         if (!folder.exists()) folder.mkdirs();
         File[] list = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
         if (list != null) for (File f : list) files.add(f);
-
         for (int i = 0; i < files.size(); i++) {
             Identifier id = Identifier.of("ma0zvisuals", prefix + "_" + i);
             try (FileInputStream fis = new FileInputStream(files.get(i))) {
@@ -137,9 +111,7 @@ public class VisualsScreen extends Screen {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-            tex.add(id);
-            xs.add(0);
-            ys.add(0);
+            tex.add(id); xs.add(0); ys.add(0);
         }
     }
 
@@ -154,32 +126,26 @@ public class VisualsScreen extends Screen {
         if (panelTarget) panelAnim = Math.min(1f, panelAnim + delta * 8f);
         else panelAnim = Math.max(0f, panelAnim - delta * 8f);
 
-        int sidebarW = 130;
-        ctx.fill(winX + 1, winY + 1, winX + sidebarW, winY + winH - 1, panel);
-        ctx.drawText(this.textRenderer, "ma0z visuals", winX + 12, winY + 12, 0xFFFFFFFF, true);
-
+        // Табы сверху
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
-        int gy = winY + 50;
+        int tx = winX + 20;
+        int ty = winY + 20;
         for (String g : groups) {
             boolean active = g.equals(activeGroup);
-            if (active) ctx.fill(winX + 6, gy - 3, winX + sidebarW - 6, gy + 13, accent);
-            ctx.drawText(this.textRenderer, g, winX + 12, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
-            gy += 26;
+            int tw = 90;
+            ctx.fill(tx, ty, tx + tw, ty + 24, active ? accent : panel);
+            ctx.drawText(this.textRenderer, g, tx + 10, ty + 8, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
+            tx += tw + 6;
         }
 
-        ctx.fill(winX + sidebarW + 10, winY + 10, winX + winW - 10, winY + 34, panel);
-        ctx.drawText(this.textRenderer, "Поиск...", winX + sidebarW + 18, winY + 18, 0xFF777777, false);
-
-        String status = SkinPhotoUtil.hasPhoto() ? "Фото: загружено" : "Фото: не выбрано";
-        ctx.drawText(this.textRenderer, status, winX + sidebarW + 10, winY + 44, 0xFFAAAAAA, false);
-
-        for (CardWidget card : cards) {
-            card.render(ctx, this.textRenderer, mouseX, mouseY, border, accent);
+        // Тумблеры
+        for (ToggleWidget t : toggles) {
+            t.render(ctx, this.textRenderer, mouseX, mouseY);
         }
 
+        // Подменю
         if (selectedCardId != null && panelAnim > 0.01f) {
-            int subW = 200;
-            int subH = 300;
+            int subW = 200, subH = 300;
             int subX = winX + winW + 10;
             int subY = winY;
             int offset = (int) ((1f - panelAnim) * 30);
@@ -187,40 +153,39 @@ public class VisualsScreen extends Screen {
 
             int subColor = Ma0zVisualsClient.config.submenuColor;
             drawRoundedRect(ctx, subX, subY, subW, subH, subColor, radius);
-
             ctx.drawText(this.textRenderer, selectedCardId, subX + 8, subY + 8, 0xFFFFFFFF, true);
 
             if (selectedCardId.equals("skinPhoto")) {
                 loadFolder("config/ma0zvisuals/skinphotos", skinPhotos, skinPhotoTex, skinPhotoX, skinPhotoY, "sp");
                 int perRow = 4, tile = 32, pad = 8;
                 for (int i = 0; i < skinPhotos.size(); i++) {
-                    int tx = subX + 8 + (i % perRow) * (tile + pad);
-                    int ty = subY + 34 + (i / perRow) * (tile + pad);
+                    int px = subX + 8 + (i % perRow) * (tile + pad);
+                    int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = skinPhotos.get(i).getName().equals(Ma0zVisualsClient.config.skinPhotoFile);
-                    ctx.fill(tx - 2, ty - 2, tx + tile + 2, ty + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
-                            skinPhotoTex.get(i), tx, ty, 0f, 0f, tile, tile, tile, tile, tile, tile);
-                    skinPhotoX.set(i, tx);
-                    skinPhotoY.set(i, ty);
+                            skinPhotoTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
+                    skinPhotoX.set(i, px);
+                    skinPhotoY.set(i, py);
                 }
                 String chosenName = Ma0zVisualsClient.config.skinPhotoFile;
                 ctx.drawText(this.textRenderer, "Выбрано: " + (chosenName.isEmpty() ? "нет" : chosenName),
                         subX + 8, subY + 150, 0xFFAAAAAA, false);
-                ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 170, 0xFFAAAAAA, false);
-                drawRoundSlider(ctx, subX + 8, subY + 188, subW - 16,
+                ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 168, 0xFFAAAAAA, false);
+                drawRoundSlider(ctx, subX + 8, subY + 186, subW - 16,
                         Math.min(1f, Ma0zVisualsClient.config.skinPhotoScale / 2f));
             } else if (selectedCardId.equals("customCape")) {
                 loadFolder("config/ma0zvisuals/capes", capeFiles, capeTex, capeX, capeY, "cape");
                 int perRow = 4, tile = 32, pad = 8;
                 for (int i = 0; i < capeFiles.size(); i++) {
-                    int tx = subX + 8 + (i % perRow) * (tile + pad);
-                    int ty = subY + 34 + (i / perRow) * (tile + pad);
+                    int px = subX + 8 + (i % perRow) * (tile + pad);
+                    int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = capeFiles.get(i).getName().equals(Ma0zVisualsClient.config.capeFile);
-                    ctx.fill(tx - 2, ty - 2, tx + tile + 2, ty + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
-                            capeTex.get(i), tx, ty, 0f, 0f, tile, tile, tile, tile, tile, tile);
-                    capeX.set(i, tx);
-                    capeY.set(i, ty);
+                            capeTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
+                    capeX.set(i, px);
+                    capeY.set(i, py);
                 }
                 String chosenName = Ma0zVisualsClient.config.capeFile;
                 ctx.drawText(this.textRenderer, "Выбрано: " + (chosenName.isEmpty() ? "нет" : chosenName),
@@ -254,14 +219,14 @@ public class VisualsScreen extends Screen {
                 loadFolder("config/ma0zvisuals/particles", particleFiles, particleTex, particleX, particleY, "pt");
                 int perRow = 4, tile = 32, pad = 8;
                 for (int i = 0; i < particleFiles.size(); i++) {
-                    int tx = subX + 8 + (i % perRow) * (tile + pad);
-                    int ty = subY + 34 + (i / perRow) * (tile + pad);
+                    int px = subX + 8 + (i % perRow) * (tile + pad);
+                    int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = particleFiles.get(i).getName().equals(Ma0zVisualsClient.config.particleFile);
-                    ctx.fill(tx - 2, ty - 2, tx + tile + 2, ty + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
-                            particleTex.get(i), tx, ty, 0f, 0f, tile, tile, tile, tile, tile, tile);
-                    particleX.set(i, tx);
-                    particleY.set(i, ty);
+                            particleTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
+                    particleX.set(i, px);
+                    particleY.set(i, py);
                 }
                 String chosenName = Ma0zVisualsClient.config.particleFile;
                 ctx.drawText(this.textRenderer, "Выбрано: " + (chosenName.isEmpty() ? "нет" : chosenName),
@@ -288,14 +253,14 @@ public class VisualsScreen extends Screen {
                 loadFolder("config/ma0zvisuals/themes", themeBgs, themeBgTex, themeBgX, themeBgY, "th");
                 int perRow = 4, tile = 32, pad = 8;
                 for (int i = 0; i < themeBgs.size(); i++) {
-                    int tx = subX + 8 + (i % perRow) * (tile + pad);
-                    int ty = subY + 34 + (i / perRow) * (tile + pad);
+                    int px = subX + 8 + (i % perRow) * (tile + pad);
+                    int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = themeBgs.get(i).getName().equals(Ma0zVisualsClient.config.menuBackground);
-                    ctx.fill(tx - 2, ty - 2, tx + tile + 2, ty + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
-                            themeBgTex.get(i), tx, ty, 0f, 0f, tile, tile, tile, tile, tile, tile);
-                    themeBgX.set(i, tx);
-                    themeBgY.set(i, ty);
+                            themeBgTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
+                    themeBgX.set(i, px);
+                    themeBgY.set(i, py);
                 }
                 ctx.drawText(this.textRenderer, "Цвет темы", subX + 8, subY + 160, 0xFFAAAAAA, false);
                 drawHueSlider(ctx, subX + 8, subY + 178, subW - 16, 12, Ma0zVisualsClient.config.submenuColor);
@@ -311,11 +276,11 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        ctx.fill(winX + 8, winY + winH - 32, winX + sidebarW - 8, winY + winH - 8, 0xFF2A1418);
-        ctx.drawText(this.textRenderer, "Выйти", winX + 50, winY + winH - 24, 0xFFFF5555, false);
+        ctx.fill(winX + 8, winY + winH - 32, winX + winW - 8, winY + winH - 8, 0xFF2A1418);
+        ctx.drawText(this.textRenderer, "Выйти", winX + winW / 2 - 20, winY + winH - 24, 0xFFFF5555, false);
 
         ctx.drawText(this.textRenderer, "Мод косметический. Проверяй правила сервера.",
-                winX + sidebarW + 10, winY + winH - 16, 0xFFFF6666, false);
+                winX + 10, winY + winH - 16, 0xFFFF6666, false);
     }
 
     private void drawRoundSlider(DrawContext ctx, int x, int y, int w, float value) {
@@ -323,7 +288,6 @@ public class VisualsScreen extends Screen {
         ctx.fill(x, y, x + w, y + h, border);
         int fillW = (int) (w * Math.max(0f, Math.min(1f, value)));
         ctx.fill(x, y, x + fillW, y + h, accent);
-        // Круглый бегунок
         int knob = 10;
         int kx = x + fillW - knob / 2;
         ctx.fill(kx, y - 2, kx + knob, y + h + 2, 0xFFFFFFFF);
@@ -346,10 +310,7 @@ public class VisualsScreen extends Screen {
 
     private void drawRoundedRect(DrawContext ctx, int x, int y, int w, int h, int color, int r) {
         int rr = Math.min(r, Math.min(w, h) / 2);
-        if (rr <= 0) {
-            ctx.fill(x, y, x + w, y + h, color);
-            return;
-        }
+        if (rr <= 0) { ctx.fill(x, y, x + w, y + h, color); return; }
         ctx.fill(x + rr, y, x + w - rr, y + h, color);
         ctx.fill(x, y + rr, x + w, y + h - rr, color);
         int bgColor = 0xCC000000;
@@ -362,30 +323,79 @@ public class VisualsScreen extends Screen {
         }
     }
 
+    private boolean isSlider(int x, int y, int w, double mx, double my) {
+        return mx >= x && mx <= x + w && my >= y - 6 && my <= y + 12;
+    }
+
+    private boolean isHue(int x, int y, int w, double mx, double my) {
+        return mx >= x && mx <= x + w && my >= y - 4 && my <= y + 16;
+    }
+
+    private int hueFromMouse(double mx, int x, int w) {
+        float hue = (float) ((mx - x) / w);
+        return java.awt.Color.HSBtoRGB(hue, 1f, 1f) & 0xFFFFFF;
+    }
+
+    private void updateSlider(String name, double mouseX, int x, int w, float max) {
+        float rel = (float) ((mouseX - x) / w);
+        rel = Math.max(0f, Math.min(1f, rel));
+        switch (name) {
+            case "skinPhotoScale" -> Ma0zVisualsClient.config.skinPhotoScale = Math.max(0.2f, rel * max);
+            case "wingsScale" -> Ma0zVisualsClient.config.wingsScale = Math.max(0.2f, rel * max);
+            case "particleSize" -> Ma0zVisualsClient.config.particleSize = Math.max(0.2f, rel * max);
+            case "nametagSize" -> Ma0zVisualsClient.config.nametagSize = Math.max(0.2f, rel * max);
+            case "zoomSmoothness" -> Ma0zVisualsClient.config.zoomSmoothness = rel;
+            case "zoomDistance" -> Ma0zVisualsClient.config.zoomDistance = Math.max(0.5f, rel * max);
+            case "menuBlur" -> Ma0zVisualsClient.config.menuBlur = rel;
+        }
+        Ma0zVisualsClient.config.save();
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         activeSlider = null;
 
-        if (mouseX >= winX + 8 && mouseX <= winX + 130 &&
+        // Выйти
+        if (mouseX >= winX + 8 && mouseX <= winX + winW - 8 &&
                 mouseY >= winY + winH - 32 && mouseY <= winY + winH - 8) {
             this.close();
             return true;
         }
 
+        // Табы
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
-        int gy = winY + 50;
+        int tx = winX + 20, ty = winY + 20;
         for (String g : groups) {
-            if (mouseX >= winX + 6 && mouseX <= winX + 124 &&
-                    mouseY >= gy - 3 && mouseY <= gy + 13) {
+            int tw = 90;
+            if (mouseX >= tx && mouseX <= tx + tw && mouseY >= ty && mouseY <= ty + 24) {
                 activeGroup = g;
                 selectedCardId = null;
                 panelTarget = false;
-                buildCards();
+                buildToggles();
                 return true;
             }
-            gy += 26;
+            tx += tw + 6;
         }
 
+        // Тумблеры
+        Ma0zConfig cfg = Ma0zVisualsClient.config;
+        for (ToggleWidget t : toggles) {
+            if (t.mouseClicked(mouseX, mouseY)) {
+                if (t.label.equals("Skin Photo")) cfg.skinPhoto = t.state;
+                else if (t.label.equals("Custom Cape")) cfg.customCape = t.state;
+                else if (t.label.equals("Wings")) cfg.wings = t.state;
+                else if (t.label.equals("Hats")) cfg.hats = t.state;
+                else if (t.label.equals("Trail Particles")) cfg.trailParticles = t.state;
+                else if (t.label.equals("Nametags")) cfg.nametags = t.state;
+                else if (t.label.equals("Zoom")) cfg.zoom = t.state;
+                else if (t.label.equals("Anti AFK")) cfg.antiAfk = t.state;
+                else if (t.label.equals("Item Scroller")) cfg.itemScroller = t.state;
+                cfg.save();
+                return true;
+            }
+        }
+
+        // Подменю
         if (selectedCardId != null) {
             int subX = winX + winW + 10;
             int subY = winY;
@@ -393,23 +403,23 @@ public class VisualsScreen extends Screen {
 
             if (selectedCardId.equals("skinPhoto")) {
                 for (int i = 0; i < skinPhotos.size(); i++) {
-                    int tx = skinPhotoX.get(i), ty = skinPhotoY.get(i);
-                    if (mouseX >= tx && mouseX <= tx + 32 && mouseY >= ty && mouseY <= ty + 32) {
+                    int px = skinPhotoX.get(i), py = skinPhotoY.get(i);
+                    if (mouseX >= px && mouseX <= px + 32 && mouseY >= py && mouseY <= py + 32) {
                         Ma0zVisualsClient.config.skinPhotoFile = skinPhotos.get(i).getName();
                         Ma0zVisualsClient.config.skinPhoto = true;
                         Ma0zVisualsClient.config.save();
                         return true;
                     }
                 }
-                if (isSlider(subX + 8, subY + 188, subW - 16, mouseX, mouseY)) {
+                if (isSlider(subX + 8, subY + 186, subW - 16, mouseX, mouseY)) {
                     activeSlider = "skinPhotoScale";
                     updateSlider("skinPhotoScale", mouseX, subX + 8, subW - 16, 2f);
                     return true;
                 }
             } else if (selectedCardId.equals("customCape")) {
                 for (int i = 0; i < capeFiles.size(); i++) {
-                    int tx = capeX.get(i), ty = capeY.get(i);
-                    if (mouseX >= tx && mouseX <= tx + 32 && mouseY >= ty && mouseY <= ty + 32) {
+                    int px = capeX.get(i), py = capeY.get(i);
+                    if (mouseX >= px && mouseX <= px + 32 && mouseY >= py && mouseY <= py + 32) {
                         Ma0zVisualsClient.config.capeFile = capeFiles.get(i).getName();
                         Ma0zVisualsClient.config.customCape = true;
                         Ma0zVisualsClient.config.save();
@@ -453,8 +463,8 @@ public class VisualsScreen extends Screen {
                 }
             } else if (selectedCardId.equals("trailParticles")) {
                 for (int i = 0; i < particleFiles.size(); i++) {
-                    int tx = particleX.get(i), ty = particleY.get(i);
-                    if (mouseX >= tx && mouseX <= tx + 32 && mouseY >= ty && mouseY <= ty + 32) {
+                    int px = particleX.get(i), py = particleY.get(i);
+                    if (mouseX >= px && mouseX <= px + 32 && mouseY >= py && mouseY <= py + 32) {
                         Ma0zVisualsClient.config.particleFile = particleFiles.get(i).getName();
                         Ma0zVisualsClient.config.trailParticles = true;
                         Ma0zVisualsClient.config.save();
@@ -495,8 +505,8 @@ public class VisualsScreen extends Screen {
                 }
             } else if (selectedCardId.equals("themes")) {
                 for (int i = 0; i < themeBgs.size(); i++) {
-                    int tx = themeBgX.get(i), ty = themeBgY.get(i);
-                    if (mouseX >= tx && mouseX <= tx + 32 && mouseY >= ty && mouseY <= ty + 32) {
+                    int px = themeBgX.get(i), py = themeBgY.get(i);
+                    if (mouseX >= px && mouseX <= px + 32 && mouseY >= py && mouseY <= py + 32) {
                         Ma0zVisualsClient.config.menuBackground = themeBgs.get(i).getName();
                         Ma0zVisualsClient.config.save();
                         return true;
@@ -523,38 +533,6 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        Ma0zConfig cfg = Ma0zVisualsClient.config;
-        for (CardWidget card : cards) {
-            if (card.gearClicked(mouseX, mouseY)) {
-                if (selectedCardId != null && selectedCardId.equals(card.id)) {
-                    selectedCardId = null;
-                    panelTarget = false;
-                } else {
-                    selectedCardId = card.id;
-                    panelTarget = true;
-                    panelAnim = 0f;
-                }
-                return true;
-            }
-            if (card.mouseClicked(mouseX, mouseY)) {
-                if (card.id.equals("keybinds")) {
-                    this.close();
-                    MinecraftClient.getInstance().setScreen(new KeybindsScreen());
-                    return true;
-                } else if (card.id.equals("customCape")) { cfg.customCape = !cfg.customCape; card.active = cfg.customCape; }
-                else if (card.id.equals("wings")) { cfg.wings = !cfg.wings; card.active = cfg.wings; }
-                else if (card.id.equals("hats")) { cfg.hats = !cfg.hats; card.active = cfg.hats; }
-                else if (card.id.equals("nametags")) { cfg.nametags = !cfg.nametags; card.active = cfg.nametags; }
-                else if (card.id.equals("zoom")) { cfg.zoom = !cfg.zoom; card.active = cfg.zoom; }
-                else if (card.id.equals("antiAfk")) { cfg.antiAfk = !cfg.antiAfk; card.active = cfg.antiAfk; }
-                else if (card.id.equals("itemScroller")) { cfg.itemScroller = !cfg.itemScroller; card.active = cfg.itemScroller; }
-                else if (card.id.equals("skinPhoto")) { cfg.skinPhoto = !cfg.skinPhoto; card.active = cfg.skinPhoto; }
-                else if (card.id.equals("trailParticles")) { cfg.trailParticles = !cfg.trailParticles; card.active = cfg.trailParticles; }
-
-                cfg.save();
-                return true;
-            }
-        }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -579,34 +557,6 @@ public class VisualsScreen extends Screen {
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-    }
-
-    private boolean isSlider(int x, int y, int w, double mx, double my) {
-        return mx >= x && mx <= x + w && my >= y - 6 && my <= y + 12;
-    }
-
-    private boolean isHue(int x, int y, int w, double mx, double my) {
-        return mx >= x && mx <= x + w && my >= y - 4 && my <= y + 16;
-    }
-
-    private int hueFromMouse(double mx, int x, int w) {
-        float hue = (float) ((mx - x) / w);
-        return java.awt.Color.HSBtoRGB(hue, 1f, 1f) & 0xFFFFFF;
-    }
-
-    private void updateSlider(String name, double mouseX, int x, int w, float max) {
-        float rel = (float) ((mouseX - x) / w);
-        rel = Math.max(0f, Math.min(1f, rel));
-        switch (name) {
-            case "skinPhotoScale" -> Ma0zVisualsClient.config.skinPhotoScale = Math.max(0.2f, rel * max);
-            case "wingsScale" -> Ma0zVisualsClient.config.wingsScale = Math.max(0.2f, rel * max);
-            case "particleSize" -> Ma0zVisualsClient.config.particleSize = Math.max(0.2f, rel * max);
-            case "nametagSize" -> Ma0zVisualsClient.config.nametagSize = Math.max(0.2f, rel * max);
-            case "zoomSmoothness" -> Ma0zVisualsClient.config.zoomSmoothness = rel;
-            case "zoomDistance" -> Ma0zVisualsClient.config.zoomDistance = Math.max(0.5f, rel * max);
-            case "menuBlur" -> Ma0zVisualsClient.config.menuBlur = rel;
-        }
-        Ma0zVisualsClient.config.save();
     }
 
     @Override
