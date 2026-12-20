@@ -137,6 +137,7 @@ public class VisualsScreen extends Screen {
                 NativeImage image = NativeImage.read(fis);
                 NativeImageBackedTexture texture = new NativeImageBackedTexture(image);
                 MinecraftClient.getInstance().getTextureManager().registerTexture(id, texture);
+                texture.upload();
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -468,7 +469,7 @@ public class VisualsScreen extends Screen {
                         Ma0zVisualsClient.config.skinPhotoFile = skinPhotos.get(i).getName();
                         Ma0zVisualsClient.config.skinPhoto = true;
                         Ma0zVisualsClient.config.save();
-                        Ma0zVisualsClient.reloadAllTextures(); // исправлено
+                        Ma0zVisualsClient.reloadAllTextures();
                         return true;
                     }
                 }
