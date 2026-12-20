@@ -5,9 +5,12 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.particle.ParticleTypes;
 
 public class RenderModule {
+    private static float zoomCurrent = 1.0f;
+
     public static void tick(MinecraftClient client) {
         if (client.player == null || client.world == null) return;
 
+        // Trail Particles
         if (Ma0zVisualsClient.config.trailParticles) {
             double x = client.player.getX();
             double y = client.player.getY() + 1.0;
@@ -23,8 +26,21 @@ public class RenderModule {
             }
         }
 
+        // Anti AFK (микро-поворот)
         if (Ma0zVisualsClient.config.antiAfk && client.player.age % 200 == 0) {
             client.player.setYaw(client.player.getYaw() + 0.1f);
         }
+
+        // Zoom (плавный)
+        if (Ma0zVisualsClient.config.zoom) {
+            float target = 1.0f + Ma0zVisualsClient.config.zoomDistance;
+            zoomCurrent += (target - zoomCurrent) * (0.05f + Ma0zVisualsClient.config.zoomSmoothness * 0.2f);
+        } else {
+            zoomCurrent += (1.0f - zoomCurrent) * 0.1f;
+        }
+    }
+
+    public static float getZoomCurrent() {
+        return zoomCurrent;
     }
 }
