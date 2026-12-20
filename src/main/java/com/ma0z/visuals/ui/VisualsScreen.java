@@ -284,10 +284,10 @@ public class VisualsScreen extends Screen {
             int color = java.awt.Color.HSBtoRGB(hue, 1f, 1f) & 0xFFFFFF;
             ctx.fill(x + i * segW, y, x + (i + 1) * segW, y + h, 0xFF000000 | color);
         }
-        int currentHue = java.awt.Color.RGBtoHSB(
+        int currentHue = (int) (java.awt.Color.RGBtoHSB(
                 (Ma0zVisualsClient.config.tintColor >> 16) & 0xFF,
                 (Ma0zVisualsClient.config.tintColor >> 8) & 0xFF,
-                Ma0zVisualsClient.config.tintColor & 0xFF, null)[0] * w;
+                Ma0zVisualsClient.config.tintColor & 0xFF, null)[0] * w);
         ctx.fill(x + currentHue, y - 2, x + currentHue + 3, y + h + 2, 0xFFFFFFFF);
     }
 
