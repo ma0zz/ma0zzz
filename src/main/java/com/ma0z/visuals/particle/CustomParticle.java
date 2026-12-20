@@ -1,17 +1,20 @@
 package com.ma0z.visuals.particle;
 
 import com.ma0z.visuals.Ma0zVisualsClient;
+import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteProvider;
+import net.minecraft.client.particle.ParticleFactory;
 import net.minecraft.client.particle.ParticleTextureSheet;
 import net.minecraft.client.particle.SpriteBillboardParticle;
-import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.particle.SimpleParticleType;
 
 public class CustomParticle extends SpriteBillboardParticle {
+
     protected CustomParticle(ClientWorld world, double x, double y, double z,
                              double vx, double vy, double vz,
-                             SpriteProvider spriteProvider, float size) {
+                             FabricSpriteProvider sprites, float size) {
         super(world, x, y, z, vx, vy, vz);
-        this.setSprite(spriteProvider);
+        this.setSprite(sprites.getRandom());
         this.scale = size;
         this.maxAge = 20;
         this.velocityX = vx;
@@ -27,5 +30,22 @@ public class CustomParticle extends SpriteBillboardParticle {
     @Override
     public ParticleTextureSheet getType() {
         return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    }
+
+    // Фабрика для регистрации в 1.21.4
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        private final FabricSpriteProvider sprites;
+
+        public Factory(FabricSpriteProvider sprites) {
+            this.sprites = sprites;
+        }
+
+        @Override
+        public CustomParticle create(SimpleParticleType type, ClientWorld world,
+                                     double x, double y, double z,
+                                     double vx, double vy, double vz) {
+            return new CustomParticle(world, x, y, z, vx, vy, vz, sprites,
+                    Ma0zVisualsClient.config.particleSize);
+        }
     }
 }
