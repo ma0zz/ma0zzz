@@ -18,11 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
 
-    @Inject(
-            method = "render(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
-            at = @At("TAIL"),
-            require = 0
-    )
+    @Inject(method = "render", at = @At("TAIL"), require = 0)
     private void ma0z$renderCosmetics(PlayerEntityRenderState state, MatrixStack matrices,
                                      VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
         if (MinecraftClient.getInstance().player == null) return;
@@ -30,12 +26,9 @@ public class PlayerEntityRendererMixin {
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
         matrices.push();
-
         if (cfg.wings) drawWings(vertexConsumers, matrices, light, cfg);
         if (cfg.customCape) drawCape(vertexConsumers, matrices, light);
         if (cfg.hats) drawHat(vertexConsumers, matrices, light, cfg);
-        if (cfg.skinPhoto) drawSkinPhoto(vertexConsumers, matrices, light);
-
         matrices.pop();
     }
 
@@ -68,12 +61,10 @@ public class PlayerEntityRendererMixin {
         float yBot = 0.5f;
         float zBase = -0.18f;
 
-        quad(vc, m,
-                -0.1f, yTop, zBase, -0.85f * s, yTop + 0.25f, zBase - 0.4f * s,
+        quad(vc, m, -0.1f, yTop, zBase, -0.85f * s, yTop + 0.25f, zBase - 0.4f * s,
                 -0.75f * s, yBot, zBase - 0.3f * s, -0.1f, yBot, zBase,
                 0, 0, 1, 1, r, g, b, light);
-        quad(vc, m,
-                0.1f, yTop, zBase, 0.85f * s, yTop + 0.25f, zBase - 0.4f * s,
+        quad(vc, m, 0.1f, yTop, zBase, 0.85f * s, yTop + 0.25f, zBase - 0.4f * s,
                 0.75f * s, yBot, zBase - 0.3f * s, 0.1f, yBot, zBase,
                 0, 0, 1, 1, r, g, b, light);
     }
@@ -81,8 +72,7 @@ public class PlayerEntityRendererMixin {
     private void drawCape(VertexConsumerProvider vcp, MatrixStack matrices, int light) {
         VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(Ma0zVisualsClient.TEX_CAPE));
         Matrix4f m = matrices.peek().getPositionMatrix();
-        quad(vc, m,
-                -0.25f, 1.35f, -0.16f, 0.25f, 1.35f, -0.16f,
+        quad(vc, m, -0.25f, 1.35f, -0.16f, 0.25f, 1.35f, -0.16f,
                 0.25f, 0.35f, -0.16f, -0.25f, 0.35f, -0.16f,
                 0, 0, 1, 1, 1f, 1f, 1f, light);
     }
@@ -104,20 +94,5 @@ public class PlayerEntityRendererMixin {
         quad(vc, m, baseHalf, baseY, -baseHalf, -baseHalf, baseY, -baseHalf, 0, apexY, 0, 0, apexY, 0, 0, 1, 1, 0, r, g, b, light);
         quad(vc, m, -baseHalf, baseY, -baseHalf, -baseHalf, baseY, baseHalf, 0, apexY, 0, 0, apexY, 0, 0, 1, 1, 0, r, g, b, light);
         quad(vc, m, baseHalf, baseY, baseHalf, baseHalf, baseY, -baseHalf, 0, apexY, 0, 0, apexY, 0, 0, 1, 1, 0, r, g, b, light);
-    }
-
-    private void drawSkinPhoto(VertexConsumerProvider vcp, MatrixStack matrices, int light) {
-        VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(Ma0zVisualsClient.TEX_SKINPHOTO));
-        Matrix4f m = matrices.peek().getPositionMatrix();
-        float s = 0.27f;
-        float y0 = 1.22f;
-        float y1 = 1.76f;
-
-        quad(vc, m, -s, y1, s, s, y1, s, s, y0, s, -s, y0, s, 0, 0, 1, 1, 1, 1, 1, light);
-        quad(vc, m, s, y1, -s, -s, y1, -s, -s, y0, -s, s, y0, -s, 0, 0, 1, 1, 1, 1, 1, light);
-        quad(vc, m, -s, y1, -s, -s, y1, s, -s, y0, s, -s, y0, -s, 0, 0, 1, 1, 1, 1, 1, light);
-        quad(vc, m, s, y1, s, s, y1, -s, s, y0, -s, s, y0, s, 0, 0, 1, 1, 1, 1, 1, light);
-        quad(vc, m, -s, y1, -s, s, y1, -s, s, y1, s, -s, y1, s, 0, 0, 1, 1, 1, 1, 1, light);
-        quad(vc, m, -s, y0, s, s, y0, s, s, y0, -s, -s, y0, -s, 0, 0, 1, 1, 1, 1, 1, light);
     }
 }
