@@ -26,12 +26,12 @@ public class Ma0zConfig {
     public String capeFile = "1.png";
 
     public String wingsFile = "wings.png";
-    public String wingsModel = "vshape"; // vshape, wide, angel
+    public String wingsModel = "vshape";
     public int wingsColor = 0xFFFFFF;
     public float wingsScale = 1.0f;
 
     public String hatFile = "hat.png";
-    public String hatModel = "cone"; // cone (как на скрине), brim, crown
+    public String hatModel = "cone";
     public int hatColor = 0xFFFFFF;
     public float hatScale = 1.0f;
 
@@ -70,7 +70,6 @@ public class Ma0zConfig {
         try (FileReader reader = new FileReader(FILE)) {
             Ma0zConfig cfg = GSON.fromJson(reader, Ma0zConfig.class);
             if (cfg == null) return new Ma0zConfig();
-
             cfg.accentColor |= 0xFF000000;
             cfg.borderColor |= 0xFF000000;
             cfg.submenuColor |= 0xFF000000;
