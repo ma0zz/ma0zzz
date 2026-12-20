@@ -1,19 +1,16 @@
 package com.ma0z.visuals.particle;
 
 import com.ma0z.visuals.Ma0zVisualsClient;
-import net.minecraft.client.particle.*;
+import net.minecraft.client.particle.ParticleTextureSheet;
+import net.minecraft.client.particle.SpriteBillboardParticle;
+import net.minecraft.client.particle.SpriteProvider;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.util.Identifier;
 
 public class CustomParticle extends SpriteBillboardParticle {
-    private final SpriteProvider spriteProvider;
-
     protected CustomParticle(ClientWorld world, double x, double y, double z,
                              double vx, double vy, double vz,
                              SpriteProvider spriteProvider, float size) {
         super(world, x, y, z, vx, vy, vz);
-        this.spriteProvider = spriteProvider;
         this.setSprite(spriteProvider);
         this.scale = size;
         this.maxAge = 20;
