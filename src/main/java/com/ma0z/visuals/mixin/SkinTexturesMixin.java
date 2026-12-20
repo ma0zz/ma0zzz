@@ -28,12 +28,8 @@ public class SkinTexturesMixin {
         Identifier cape = original.capeTexture();
         Identifier elytra = original.elytraTexture();
 
-        if (cfg.skinPhoto) {
-            texture = Ma0zVisualsClient.TEX_SKINPHOTO;
-        }
-        if (cfg.customCape) {
-            cape = Ma0zVisualsClient.TEX_CAPE;
-        }
+        if (cfg.skinPhoto) texture = Ma0zVisualsClient.TEX_SKINPHOTO;
+        if (cfg.customCape) cape = Ma0zVisualsClient.TEX_CAPE;
 
         cir.setReturnValue(new SkinTextures(
                 texture,
