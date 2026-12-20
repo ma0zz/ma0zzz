@@ -153,7 +153,7 @@ public class VisualsScreen extends Screen {
         int gy = winY + 50;
         for (String g : groups) {
             boolean active = g.equals(activeGroup);
-            if (active) ctx.fill(winX + 6, gy - 3, winX + sidebarW - 6, gy + 21, accent);
+            if (active) ctx.fill(winX + 6, gy - 3, winX + sidebarW - 6, gy + 21, accent | 0xFF000000);
             ctx.drawText(this.textRenderer, getIcon(g), winX + 12, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
             ctx.drawText(this.textRenderer, g, winX + 30, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
             gy += 30;
@@ -178,7 +178,7 @@ public class VisualsScreen extends Screen {
             int offset = (int) ((1f - panelAnim) * 30);
             subX += offset;
 
-            int subColor = Ma0zVisualsClient.config.submenuColor;
+            int subColor = Ma0zVisualsClient.config.submenuColor | 0xFF000000;
             drawRoundedRect(ctx, subX, subY, subW, subH, subColor, radius);
             ctx.drawText(this.textRenderer, selectedCardId, subX + 8, subY + 8, 0xFFFFFFFF, true);
 
@@ -189,7 +189,7 @@ public class VisualsScreen extends Screen {
                     int px = subX + 8 + (i % perRow) * (tile + pad);
                     int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = skinPhotos.get(i).getName().equals(Ma0zVisualsClient.config.skinPhotoFile);
-                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? (accent | 0xFF000000) : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
                             skinPhotoTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
                     skinPhotoX.set(i, px);
@@ -208,7 +208,7 @@ public class VisualsScreen extends Screen {
                     int px = subX + 8 + (i % perRow) * (tile + pad);
                     int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = capeFiles.get(i).getName().equals(Ma0zVisualsClient.config.capeFile);
-                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? (accent | 0xFF000000) : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
                             capeTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
                     capeX.set(i, px);
@@ -223,7 +223,7 @@ public class VisualsScreen extends Screen {
                 for (int i = 0; i < models.length; i++) {
                     int bx = subX + 8 + i * 64, by = subY + 50;
                     boolean chosen = models[i].equals(Ma0zVisualsClient.config.wingsModel);
-                    ctx.fill(bx, by, bx + 58, by + 20, chosen ? accent : border);
+                    ctx.fill(bx, by, bx + 58, by + 20, chosen ? (accent | 0xFF000000) : border);
                     ctx.drawText(this.textRenderer, models[i], bx + 6, by + 6, 0xFFFFFFFF, false);
                 }
                 ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 80, 0xFFAAAAAA, false);
@@ -237,7 +237,7 @@ public class VisualsScreen extends Screen {
                 for (int i = 0; i < models.length; i++) {
                     int bx = subX + 8 + i * 64, by = subY + 50;
                     boolean chosen = models[i].equals(Ma0zVisualsClient.config.hatModel);
-                    ctx.fill(bx, by, bx + 58, by + 20, chosen ? accent : border);
+                    ctx.fill(bx, by, bx + 58, by + 20, chosen ? (accent | 0xFF000000) : border);
                     ctx.drawText(this.textRenderer, models[i], bx + 6, by + 6, 0xFFFFFFFF, false);
                 }
                 ctx.drawText(this.textRenderer, "Палитра", subX + 8, subY + 80, 0xFFAAAAAA, false);
@@ -249,7 +249,7 @@ public class VisualsScreen extends Screen {
                     int px = subX + 8 + (i % perRow) * (tile + pad);
                     int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = particleFiles.get(i).getName().equals(Ma0zVisualsClient.config.particleFile);
-                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? (accent | 0xFF000000) : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
                             particleTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
                     particleX.set(i, px);
@@ -283,7 +283,7 @@ public class VisualsScreen extends Screen {
                     int px = subX + 8 + (i % perRow) * (tile + pad);
                     int py = subY + 34 + (i / perRow) * (tile + pad);
                     boolean chosen = themeBgs.get(i).getName().equals(Ma0zVisualsClient.config.menuBackground);
-                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? accent : border);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? (accent | 0xFF000000) : border);
                     ctx.drawTexture(RenderLayer::getGuiTextured,
                             themeBgTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
                     themeBgX.set(i, px);
@@ -298,18 +298,16 @@ public class VisualsScreen extends Screen {
             } else if (selectedCardId.equals("keybinds")) {
                 ctx.drawText(this.textRenderer, "Оверлей кнопок", subX + 8, subY + 34, 0xFFAAAAAA, false);
                 ctx.fill(subX + 8, subY + 50, subX + 48, subY + 70,
-                        Ma0zVisualsClient.config.keybindOverlay ? accent : border);
+                        Ma0zVisualsClient.config.keybindOverlay ? (accent | 0xFF000000) : border);
                 ctx.drawText(this.textRenderer,
                         Ma0zVisualsClient.config.keybindOverlay ? "ВКЛ" : "ВЫКЛ",
                         subX + 14, subY + 56, 0xFFFFFFFF, false);
             }
         }
 
-        // Бейдж юзера слева внизу
         ctx.drawText(this.textRenderer, "ma0zzz", winX + 14, winY + winH - 30, 0xFFFFFFFF, true);
         ctx.drawText(this.textRenderer, "User", winX + 14, winY + winH - 18, 0xFF777777, false);
 
-        // Кнопка "Выйти" — правее бейджа, чтобы не налезала
         ctx.drawText(this.textRenderer, "Выйти", winX + sidebarW + 14, winY + winH - 24, 0xFFFF5555, false);
 
         ctx.drawText(this.textRenderer, "Мод косметический. Проверяй правила сервера.",
@@ -329,7 +327,7 @@ public class VisualsScreen extends Screen {
         int h = 6;
         ctx.fill(x, y, x + w, y + h, border);
         int fillW = (int) (w * Math.max(0f, Math.min(1f, value)));
-        ctx.fill(x, y, x + fillW, y + h, accent);
+        ctx.fill(x, y, x + fillW, y + h, accent | 0xFF000000);
         int knob = 10;
         int kx = x + fillW - knob / 2;
         ctx.fill(kx, y - 2, kx + knob, y + h + 2, 0xFFFFFFFF);
@@ -375,7 +373,8 @@ public class VisualsScreen extends Screen {
 
     private int hueFromMouse(double mx, int x, int w) {
         float hue = (float) ((mx - x) / w);
-        return java.awt.Color.HSBtoRGB(hue, 1f, 1f) & 0xFFFFFF;
+        hue = Math.max(0f, Math.min(1f, hue));
+        return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 1f, 1f) & 0xFFFFFF);
     }
 
     private void updateSlider(String name, double mouseX, int x, int w, float max) {
@@ -399,7 +398,6 @@ public class VisualsScreen extends Screen {
 
         int sidebarW = 140;
 
-        // "Выйти" — теперь правее бейджа
         if (mouseX >= winX + sidebarW + 10 && mouseX <= winX + sidebarW + 70 &&
                 mouseY >= winY + winH - 32 && mouseY <= winY + winH - 12) {
             this.close();
@@ -432,6 +430,7 @@ public class VisualsScreen extends Screen {
                         Ma0zVisualsClient.config.skinPhotoFile = skinPhotos.get(i).getName();
                         Ma0zVisualsClient.config.skinPhoto = true;
                         Ma0zVisualsClient.config.save();
+                        Ma0zVisualsClient.reloadSkinPhoto();
                         return true;
                     }
                 }
