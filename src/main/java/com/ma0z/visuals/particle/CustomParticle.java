@@ -20,6 +20,7 @@ public class CustomParticle extends SpriteBillboardParticle {
         this.velocityX = vx;
         this.velocityY = vy;
         this.velocityZ = vz;
+        // Белая текстура -> окрашиваем цветом из конфига
         this.setColor(
                 ((Ma0zVisualsClient.config.particleColor >> 16) & 0xFF) / 255f,
                 ((Ma0zVisualsClient.config.particleColor >> 8) & 0xFF) / 255f,
@@ -34,10 +35,7 @@ public class CustomParticle extends SpriteBillboardParticle {
 
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final FabricSpriteProvider sprites;
-
-        public Factory(FabricSpriteProvider sprites) {
-            this.sprites = sprites;
-        }
+        public Factory(FabricSpriteProvider sprites) { this.sprites = sprites; }
 
         @Override
         public CustomParticle createParticle(SimpleParticleType type, ClientWorld world,
