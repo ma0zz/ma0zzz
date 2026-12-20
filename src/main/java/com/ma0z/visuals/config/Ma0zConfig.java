@@ -9,55 +9,45 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class Ma0zConfig {
-    // Флаги функций
     public boolean skinPhoto = false;
     public boolean customCape = false;
     public boolean wings = false;
     public boolean hats = false;
     public boolean trailParticles = false;
-    public boolean nametags = true;
+    public boolean nametags = false;
     public boolean zoom = false;
     public boolean antiAfk = false;
     public boolean itemScroller = false;
     public boolean keybindOverlay = false;
 
-    // Skin Photo
     public String skinPhotoFile = "1.png";
     public float skinPhotoScale = 1.0f;
 
-    // Custom Cape
     public String capeFile = "1.png";
 
-    // Wings
-    public String wingsModel = "model1"; // model1, model2, model3
+    public String wingsModel = "model1";
     public int wingsColor = 0xFFFFFF;
     public float wingsScale = 1.0f;
 
-    // Hats
-    public String hatModel = "hat1"; // hat1, hat2, hat3
+    public String hatModel = "hat1";
     public int hatColor = 0xFFFFFF;
 
-    // Trail Particles
     public String particleFile = "star.png";
     public int particleColor = 0xFFFFFF;
     public float particleSize = 1.0f;
 
-    // Nametags
     public float nametagSize = 1.0f;
     public int nametagColor = 0xFFFFFF;
 
-    // Zoom
     public float zoomSmoothness = 0.5f;
     public float zoomDistance = 1.5f;
 
-    // Themes
     public int theme = 0;
     public String menuBackground = "";
     public float menuBlur = 0.0f;
     public int menuCornerRadius = 10;
     public int submenuColor = 0xFF141418;
 
-    // Общие цвета (для совместимости)
     public int tintColor = 0xFFFFFF;
     public int borderColor = 0xFF26262E;
     public int accentColor = 0xFFE85B7A;
