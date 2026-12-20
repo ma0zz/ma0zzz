@@ -1,7 +1,6 @@
 package com.ma0z.visuals;
 
 import com.ma0z.visuals.config.Ma0zConfig;
-import com.ma0z.visuals.modules.player.ItemScrollerModule;
 import com.ma0z.visuals.modules.player.PlayerModule;
 import com.ma0z.visuals.modules.render.RenderModule;
 import com.ma0z.visuals.particle.ModParticles;
@@ -35,9 +34,8 @@ public class Ma0zVisualsClient implements ClientModInitializer {
                     client.setScreen(new VisualsScreen());
                 }
             }
-
             RenderModule.tick(client);
-            ItemScrollerModule.tick(client);
+            // ItemScroller временно отключён, чтобы не крашило
         });
 
         PlayerModule.init();
