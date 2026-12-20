@@ -7,8 +7,6 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
@@ -16,9 +14,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.io.File;
-import java.io.FileInputStream;
 
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
@@ -31,7 +26,6 @@ public class PlayerEntityRendererMixin {
             at = @At("TAIL"))
     private void ma0z$renderCosmetics(PlayerEntityRenderState state, MatrixStack matrices,
                                      VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-        if (!state.isLocalPlayer) return; // только для себя (чисто клиентский визуал)
         if (MinecraftClient.getInstance().player == null) return;
 
         if (Ma0zVisualsClient.config.wings) {
@@ -55,7 +49,6 @@ public class PlayerEntityRendererMixin {
 
         float s = 0.5f * Ma0zVisualsClient.config.wingsScale;
 
-        // Два плоских крыла за спиной
         vc.vertex(mat, -s, 0.5f, 0.2f).color(r, g, b, 1f).texture(0, 0).light(light).normal(0, 0, 1);
         vc.vertex(mat, 0, 1.2f, 0.2f).color(r, g, b, 1f).texture(1, 0).light(light).normal(0, 0, 1);
         vc.vertex(mat, 0, 0.2f, 0.2f).color(r, g, b, 1f).texture(1, 1).light(light).normal(0, 0, 1);
@@ -83,10 +76,9 @@ public class PlayerEntityRendererMixin {
         float g = ((color >> 8) & 0xFF) / 255f;
         float b = (color & 0xFF) / 255f;
 
-        // Простой куб на голове
         float s = 0.35f;
         float y = 1.7f;
-        // перед
+
         vc.vertex(mat, -s, y + s, s).color(r, g, b, 1f).texture(0, 0).light(light).normal(0, 0, 1);
         vc.vertex(mat, s, y + s, s).color(r, g, b, 1f).texture(1, 0).light(light).normal(0, 0, 1);
         vc.vertex(mat, s, y - s, s).color(r, g, b, 1f).texture(1, 1).light(light).normal(0, 0, 1);
