@@ -18,16 +18,17 @@ public class Ma0zConfig {
     public boolean zoom = false;
     public boolean antiAfk = false;
 
-    public String skinPhotoFile = "skinphoto.png";
+    public String skinPhotoFile = "1.png";
     public String particleType = "star.png";
     public int tintColor = 0xFFFFFF;
 
-    // Настройки функций
     public float particleSize = 1.0f;
     public float wingScale = 1.0f;
     public int wingColor = 0xFFFFFF;
     public int hatColor = 0xFFFFFF;
-    public boolean keepAspect = true;
+
+    // Тема меню: 0 = dark, 1 = red, 2 = blue
+    public int theme = 0;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File FILE = new File(
