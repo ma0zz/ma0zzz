@@ -31,8 +31,9 @@ public class RenderModule {
         double x = target.getX();
         double y = target.getY() + target.getHeight() / 2.0;
         double z = target.getZ();
-        float size = Ma0zVisualsClient.config.particleSize;
-        int count = Math.max(1, (int) (size * 4));
+
+        // Фиксированное количество частиц — 8 штук, независимо от размера
+        int count = 8;
 
         SimpleParticleType particle = switch (Ma0zVisualsClient.config.particleFile) {
             case "custom2.png" -> ModParticles.CUSTOM2;
