@@ -19,7 +19,6 @@ public class CardWidget {
         int bg = active ? 0xFF2A2238 : (hover ? 0xFF1E1E24 : 0xFF141418);
         ctx.fill(x, y, x + w, y + h, bg);
 
-        // Рамка
         ctx.fill(x, y, x + w, y + 1, 0xFF26262E);
         ctx.fill(x, y + h - 1, x + w, y + h, 0xFF26262E);
         ctx.fill(x, y, x + 1, y + h, 0xFF26262E);
@@ -29,9 +28,16 @@ public class CardWidget {
         ctx.drawText(tr, subtitle, x + 8, y + 24, 0xFF888888, false);
         ctx.drawText(tr, active ? "ВКЛ" : "ВЫКЛ", x + w - 30, y + 8,
                 active ? 0xFFE85B7A : 0xFF555555, false);
+
+        // Шестерёнка в правом нижнем углу карточки
+        ctx.drawText(tr, "⚙", x + w - 14, y + h - 14, 0xFFAAAAAA, false);
     }
 
     public boolean mouseClicked(double mx, double my) {
         return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
+
+    public boolean gearClicked(double mx, double my) {
+        return mx >= x + w - 18 && mx <= x + w && my >= y + h - 18 && my <= y + h;
     }
 }
