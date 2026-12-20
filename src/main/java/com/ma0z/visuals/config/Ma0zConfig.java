@@ -9,7 +9,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class Ma0zConfig {
-    // Все выключены по умолчанию!
     public boolean skinPhoto = false;
     public boolean customCape = false;
     public boolean wings = false;
@@ -66,7 +65,23 @@ public class Ma0zConfig {
             return cfg;
         }
         try (FileReader reader = new FileReader(FILE)) {
-            return GSON.fromJson(reader, Ma0zConfig.class);
+            Ma0zConfig cfg = GSON.fromJson(reader, Ma0zConfig.class);
+            // Принудительно выключаем визуалы и itemScroller при загрузке,
+            // чтобы старые конфиги не включали всё сразу.
+            if (cfg != null) {
+                cfg.skinPhoto = false;
+                cfg.customCape = false;
+                cfg.wings = false;
+                cfg.hats = false;
+                cfg.trailParticles = false;
+                cfg.itemScroller = false;
+                cfg.nametags = false;
+                cfg.zoom = false;
+                cfg.antiAfk = false;
+                cfg.save();
+                return cfg;
+            }
+            return new Ma0zConfig();
         } catch (Exception e) {
             return new Ma0zConfig();
         }
