@@ -2,6 +2,7 @@ package com.ma0z.visuals.ui;
 
 import com.ma0z.visuals.Ma0zVisualsClient;
 import com.ma0z.visuals.config.Ma0zConfig;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -31,7 +32,6 @@ public class VisualsScreen extends Screen {
         cards.clear();
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
-        // Размеры карточек под четкий рендер (в GUI-пикселях)
         int cardW = 150, cardH = 50;
         int startX = 210, startY = 80;
         int col = 0, row = 0;
@@ -58,7 +58,7 @@ public class VisualsScreen extends Screen {
             data = new Object[][]{
                     {"configs", "Configs", "Конфиги", true},
                     {"themes", "Themes", "Темы", false},
-                    {"keybinds", "Keybinds", "Клавиши", true}
+                    {"keybinds", "Keybinds", "Клавиши", false}
             };
         }
 
@@ -74,7 +74,6 @@ public class VisualsScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Чистый фон без размытия
         ctx.fill(0, 0, this.width, this.height, BG);
 
         int sidebarW = 180;
@@ -87,39 +86,30 @@ public class VisualsScreen extends Screen {
         int gy = 60;
         for (String g : groups) {
             boolean active = g.equals(activeGroup);
-            if (active) {
-                ctx.fill(8, gy - 3, sidebarW - 8, gy + 13, ACCENT);
-            }
-            ctx.drawText(this.textRenderer, g, 15, gy,
-                    active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
+            if (active) ctx.fill(8, gy - 3, sidebarW - 8, gy + 13, ACCENT);
+            ctx.drawText(this.textRenderer, g, 15, gy, active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
             gy += 26;
         }
 
-        // Поиск
         ctx.fill(210, 20, 400, 44, PANEL);
         ctx.drawText(this.textRenderer, "Поиск...", 220, 30, 0xFF777777, false);
 
         String status = SkinPhotoUtil.hasPhoto() ? "Фото: загружено" : "Фото: не выбрано";
         ctx.drawText(this.textRenderer, status, 210, 56, 0xFFAAAAAA, false);
 
-        for (CardWidget card : cards) {
-            card.render(ctx, this.textRenderer, mouseX, mouseY);
-        }
+        for (CardWidget card : cards) card.render(ctx, this.textRenderer, mouseX, mouseY);
 
         ctx.fill(8, this.height - 36, sidebarW - 8, this.height - 12, 0xFF2A1418);
         ctx.drawText(this.textRenderer, "Выйти", 60, this.height - 28, 0xFFFF5555, false);
 
-        ctx.drawText(this.textRenderer,
-                "Мод косметический. Проверяй правила сервера.",
-                210, this.height - 20, 0xFFFF6666, false);
+        ctx.drawText(this.textRenderer, "Мод косметический. Проверяй правила сервера.", 210, this.height - 20, 0xFFFF6666, false);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int sidebarW = 180;
 
-        if (mouseX >= 8 && mouseX <= sidebarW - 8 &&
-                mouseY >= this.height - 36 && mouseY <= this.height - 12) {
+        if (mouseX >= 8 && mouseX <= sidebarW - 8 && mouseY >= this.height - 36 && mouseY <= this.height - 12) {
             this.close();
             return true;
         }
@@ -139,18 +129,26 @@ public class VisualsScreen extends Screen {
         for (CardWidget card : cards) {
             if (card.mouseClicked(mouseX, mouseY)) {
                 if (card.id.equals("skinPhoto")) {
-                    boolean ok = SkinPhotoUtil.chooseAndSavePhoto();
-                    if (ok) {
-                        card.active = true;
-                        cfg.skinPhoto = true;
-                    }
+                    this.close();
+                    MinecraftClient.getInstance().setScreen(
+                            new PhotoPickerScreen("config/ma0zvisuals/skinphotos", false));
+                    return true;
+                } else if (card.id.equals("trailParticles")) {
+                    this.close();
+                    MinecraftClient.getInstance().setScreen(
+                            new PhotoPickerScreen("config/ma0zvisuals/particles", true));
+                    return true;
                 } else if (card.id.equals("customCape")) { cfg.customCape = !cfg.customCape; card.active = cfg.customCape; }
                 else if (card.id.equals("wings")) { cfg.wings = !cfg.wings; card.active = cfg.wings; }
                 else if (card.id.equals("hats")) { cfg.hats = !cfg.hats; card.active = cfg.hats; }
-                else if (card.id.equals("trailParticles")) { cfg.trailParticles = !cfg.trailParticles; card.active = cfg.trailParticles; }
                 else if (card.id.equals("nametags")) { cfg.nametags = !cfg.nametags; card.active = cfg.nametags; }
                 else if (card.id.equals("zoom")) { cfg.zoom = !cfg.zoom; card.active = cfg.zoom; }
                 else if (card.id.equals("antiAfk")) { cfg.antiAfk = !cfg.antiAfk; card.active = cfg.antiAfk; }
+                else if (card.id.equals("keybinds")) {
+                    this.close();
+                    MinecraftClient.getInstance().setScreen(new KeybindsScreen());
+                    return true;
+                }
 
                 cfg.save();
                 return true;
