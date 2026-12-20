@@ -1,5 +1,4 @@
 package com.ma0z.visuals.config;
-package com.ma0z.visuals.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
