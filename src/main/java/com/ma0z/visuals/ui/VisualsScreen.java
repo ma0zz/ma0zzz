@@ -23,23 +23,19 @@ public class VisualsScreen extends Screen {
     private String activeGroup = "Cosmetics";
     private String selectedCardId = null;
 
-    // Анимация
     private float panelAnim = 0f;
     private boolean panelTarget = false;
 
-    // Фото для подменю Skin Photo
     private final List<File> skinPhotos = new ArrayList<>();
     private final List<Identifier> skinPhotoTex = new ArrayList<>();
     private final List<Integer> skinPhotoX = new ArrayList<>();
     private final List<Integer> skinPhotoY = new ArrayList<>();
 
-    // Фото для подменю Themes (фон)
     private final List<File> themeBgs = new ArrayList<>();
     private final List<Identifier> themeBgTex = new ArrayList<>();
     private final List<Integer> themeBgX = new ArrayList<>();
     private final List<Integer> themeBgY = new ArrayList<>();
 
-    // Окно меню (не на весь экран)
     private int winX, winY, winW = 560, winH = 420;
 
     public VisualsScreen() {
@@ -115,9 +111,7 @@ public class VisualsScreen extends Screen {
         File folder = new File("config/ma0zvisuals/skinphotos");
         if (!folder.exists()) folder.mkdirs();
         File[] list = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
-        if (list != null) {
-            for (File f : list) skinPhotos.add(f);
-        }
+        if (list != null) for (File f : list) skinPhotos.add(f);
 
         for (int i = 0; i < skinPhotos.size(); i++) {
             Identifier id = Identifier.of("ma0zvisuals", "skinphoto_" + i);
@@ -143,9 +137,7 @@ public class VisualsScreen extends Screen {
         File folder = new File("config/ma0zvisuals/themes");
         if (!folder.exists()) folder.mkdirs();
         File[] list = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
-        if (list != null) {
-            for (File f : list) themeBgs.add(f);
-        }
+        if (list != null) for (File f : list) themeBgs.add(f);
 
         for (int i = 0; i < themeBgs.size(); i++) {
             Identifier id = Identifier.of("ma0zvisuals", "themebg_" + i);
@@ -166,19 +158,15 @@ public class VisualsScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         applyTheme();
 
-        // Затемнённый фон за окном
         ctx.fill(0, 0, this.width, this.height, 0xCC000000);
 
-        // Окно меню (скруглённое через полосы)
         int radius = Ma0zVisualsClient.config.menuCornerRadius;
         drawRoundedRect(ctx, winX, winY, winW, winH, panel, radius);
         drawRoundedBorder(ctx, winX, winY, winW, winH, border, radius);
 
-        // Анимация подменю
         if (panelTarget) panelAnim = Math.min(1f, panelAnim + delta * 8f);
         else panelAnim = Math.max(0f, panelAnim - delta * 8f);
 
-        // Сайдбар
         int sidebarW = 130;
         ctx.fill(winX + 1, winY + 1, winX + sidebarW, winY + winH - 1, panel);
         ctx.drawText(this.textRenderer, "ma0z visuals", winX + 12, winY + 12, 0xFFFFFFFF, true);
@@ -192,7 +180,6 @@ public class VisualsScreen extends Screen {
             gy += 26;
         }
 
-        // Поиск
         ctx.fill(winX + sidebarW + 10, winY + 10, winX + winW - 10, winY + 34, panel);
         ctx.drawText(this.textRenderer, "Поиск...", winX + sidebarW + 18, winY + 18, 0xFF777777, false);
 
@@ -203,7 +190,6 @@ public class VisualsScreen extends Screen {
             card.render(ctx, this.textRenderer, mouseX, mouseY, border, accent);
         }
 
-        // Подменю настроек
         if (selectedCardId != null && panelAnim > 0.01f) {
             CardWidget selectedCard = null;
             for (CardWidget c : cards) if (c.id.equals(selectedCardId)) { selectedCard = c; break; }
@@ -223,11 +209,8 @@ public class VisualsScreen extends Screen {
                 ctx.drawText(this.textRenderer, selectedCardId, subX + 8, subY + 8, 0xFFFFFFFF, true);
 
                 if (selectedCardId.equals("skinPhoto")) {
-                    // Список фоток скина прямо в подменю
                     loadSkinPhotos();
-                    int perRow = 4;
-                    int tile = 32;
-                    int pad = 8;
+                    int perRow = 4, tile = 32, pad = 8;
                     for (int i = 0; i < skinPhotos.size(); i++) {
                         int tx = subX + 8 + (i % perRow) * (tile + pad);
                         int ty = subY + 34 + (i / perRow) * (tile + pad);
@@ -237,20 +220,16 @@ public class VisualsScreen extends Screen {
                         skinPhotoX.set(i, tx);
                         skinPhotoY.set(i, ty);
                     }
-                    // Ползунок размера
                     ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 150, 0xFFAAAAAA, false);
                     int sliderX = subX + 8, sliderY = subY + 164, sliderW = subW - 16;
                     ctx.fill(sliderX, sliderY, sliderX + sliderW, sliderY + 4, border);
                     int fillW = (int) (sliderW * Math.min(1f, Ma0zVisualsClient.config.particleSize / 2f));
                     ctx.fill(sliderX, sliderY, sliderX + fillW, sliderY + 4, accent);
-                    // Палитра
                     ctx.drawText(this.textRenderer, "Палитра", subX + 8, subY + 180, 0xFFAAAAAA, false);
                     drawHueSlider(ctx, subX + 8, subY + 194, subW - 16, 12);
-                    // Цвет подменю
                     ctx.drawText(this.textRenderer, "Цвет меню", subX + 8, subY + 214, 0xFFAAAAAA, false);
                     drawHueSlider(ctx, subX + 8, subY + 228, subW - 16, 12);
                 } else if (selectedCardId.equals("themes")) {
-                    // Выбор фона + блюр + закругление
                     loadThemeBackgrounds();
                     ctx.drawText(this.textRenderer, "Фон меню", subX + 8, subY + 34, 0xFFAAAAAA, false);
                     int perRow = 4, tile = 32, pad = 8;
@@ -275,7 +254,6 @@ public class VisualsScreen extends Screen {
                     ctx.drawText(this.textRenderer, "Цвет меню", subX + 8, subY + 214, 0xFFAAAAAA, false);
                     drawHueSlider(ctx, subX + 8, subY + 228, subW - 16, 12);
                 } else {
-                    // Обычные настройки
                     ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 34, 0xFFAAAAAA, false);
                     int sliderX = subX + 8, sliderY = subY + 48, sliderW = subW - 16;
                     ctx.fill(sliderX, sliderY, sliderX + sliderW, sliderY + 4, border);
@@ -317,9 +295,7 @@ public class VisualsScreen extends Screen {
         int rr = Math.min(r, Math.min(w, h) / 2);
         ctx.fill(x + rr, y, x + w - rr, y + h, color);
         ctx.fill(x, y + rr, x + w, y + h - rr, color);
-        if (rr > 0) {
-            ctx.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
-        }
+        if (rr > 0) ctx.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
     }
 
     private void drawRoundedBorder(DrawContext ctx, int x, int y, int w, int h, int color, int r) {
@@ -331,14 +307,12 @@ public class VisualsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // Выйти
         if (mouseX >= winX + 8 && mouseX <= winX + 130 &&
                 mouseY >= winY + winH - 32 && mouseY <= winY + winH - 8) {
             this.close();
             return true;
         }
 
-        // Вкладки сайдбара
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
         int gy = winY + 50;
         for (String g : groups) {
@@ -353,7 +327,6 @@ public class VisualsScreen extends Screen {
             gy += 26;
         }
 
-        // Клики по подменю
         if (selectedCardId != null) {
             CardWidget selectedCard = null;
             for (CardWidget c : cards) if (c.id.equals(selectedCardId)) { selectedCard = c; break; }
@@ -377,12 +350,10 @@ public class VisualsScreen extends Screen {
                     int sliderX = subX + 8, sliderY = subY + 164, sliderW = subW - 16;
                     if (mouseY >= sliderY - 4 && mouseY <= sliderY + 8 &&
                             mouseX >= sliderX && mouseX <= sliderX + sliderW) {
-                        float val = (float) ((mouseX - sliderX) / sliderW) * 2f;
-                        Ma0zVisualsClient.config.particleSize = Math.max(0.2f, val);
+                        Ma0zVisualsClient.config.particleSize = Math.max(0.2f, (float) ((mouseX - sliderX) / sliderW) * 2f);
                         Ma0zVisualsClient.config.save();
                         return true;
                     }
-                    // Палитра
                     int palX = subX + 8, palY = subY + 194, palW = subW - 16;
                     if (mouseY >= palY && mouseY <= palY + 12 && mouseX >= palX && mouseX <= palX + palW) {
                         float hue = (float) ((mouseX - palX) / palW);
@@ -392,7 +363,6 @@ public class VisualsScreen extends Screen {
                         Ma0zVisualsClient.config.save();
                         return true;
                     }
-                    // Цвет подменю
                     int subPalX = subX + 8, subPalY = subY + 228, subPalW = subW - 16;
                     if (mouseY >= subPalY && mouseY <= subPalY + 12 && mouseX >= subPalX && mouseX <= subPalX + subPalW) {
                         float hue = (float) ((mouseX - subPalX) / subPalW);
@@ -468,7 +438,6 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        // Карточки
         Ma0zConfig cfg = Ma0zVisualsClient.config;
         for (CardWidget card : cards) {
             if (card.gearClicked(mouseX, mouseY)) {
