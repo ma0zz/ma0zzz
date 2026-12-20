@@ -8,8 +8,6 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.util.ArrayList;
@@ -56,7 +54,7 @@ public class PhotoPickerScreen extends Screen {
             int col = i % cols;
             int row = i / cols;
             tileX.add(20 + col * (tileSize + gap));
-            tileY.add(60 + row * (tileSize + gap + 12));
+            tileY.add(90 + row * (tileSize + gap + 12));
 
             Identifier id = Identifier.of("ma0zvisuals", "picker_" + (isParticle ? "p_" : "s_") + i);
             loadTexture(files.get(i), id);
@@ -80,14 +78,26 @@ public class PhotoPickerScreen extends Screen {
 
         ctx.drawText(this.textRenderer,
                 isParticle ? "Выбери частицу" : "Выбери фото скина",
-                20, 20, 0xFFFFFFFF, true);
+                20, 15, 0xFFFFFFFF, true);
+
+        // Палитра цветов
+        int[] colors = {0xFFFFFF, 0xFF5555, 0x55FF55, 0x5555FF, 0xFFFF55, 0xFF55FF};
+        for (int i = 0; i < colors.length; i++) {
+            int cx = 20 + i * 22;
+            int cy = 45;
+            ctx.fill(cx, cy, cx + 18, cy + 18, 0xFF000000 | colors[i]);
+            ctx.fill(cx, cy, cx + 18, cy + 1, BORDER);
+            ctx.fill(cx, cy + 17, cx + 18, cy + 18, BORDER);
+            ctx.fill(cx, cy, cx + 1, cy + 18, BORDER);
+            ctx.fill(cx + 17, cy, cx + 18, cy + 18, BORDER);
+        }
 
         for (int i = 0; i < files.size(); i++) {
             int x = tileX.get(i);
             int y = tileY.get(i);
             ctx.fill(x - 2, y - 2, x + 66, y + 66, PANEL);
             ctx.fill(x - 1, y - 1, x + 65, y + 65, BORDER);
-            ctx.drawTexture(textures.get(i), x, y, 0, 0, 64, 64, 64, 64);
+            ctx.drawTexture(textures.get(i), x, y, 64, 64, 0, 0, 64, 64, 64, 64);
             String name = files.get(i).getName();
             if (name.length() > 10) name = name.substring(0, 10) + "..";
             ctx.drawText(this.textRenderer, name, x, y + 68, 0xFFAAAAAA, false);
@@ -104,6 +114,17 @@ public class PhotoPickerScreen extends Screen {
             return true;
         }
 
+        int[] colors = {0xFFFFFF, 0xFF5555, 0x55FF55, 0x5555FF, 0xFFFF55, 0xFF55FF};
+        for (int i = 0; i < colors.length; i++) {
+            int cx = 20 + i * 22;
+            int cy = 45;
+            if (mx >= cx && mx <= cx + 18 && my >= cy && my <= cy + 18) {
+                com.ma0z.visuals.Ma0zVisualsClient.config.tintColor = colors[i];
+                com.ma0z.visuals.Ma0zVisualsClient.config.save();
+                return true;
+            }
+        }
+
         for (int i = 0; i < files.size(); i++) {
             int x = tileX.get(i);
             int y = tileY.get(i);
@@ -111,6 +132,7 @@ public class PhotoPickerScreen extends Screen {
                 String name = files.get(i).getName();
                 if (isParticle) {
                     com.ma0z.visuals.Ma0zVisualsClient.config.particleType = name;
+                    com.ma0z.visuals.Ma0zVisualsClient.config.trailParticles = true;
                 } else {
                     com.ma0z.visuals.Ma0zVisualsClient.config.skinPhotoFile = name;
                     com.ma0z.visuals.Ma0zVisualsClient.config.skinPhoto = true;
