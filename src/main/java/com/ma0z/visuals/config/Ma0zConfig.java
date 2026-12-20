@@ -22,6 +22,13 @@ public class Ma0zConfig {
     public String particleType = "star.png";
     public int tintColor = 0xFFFFFF;
 
+    // Настройки функций
+    public float particleSize = 1.0f;
+    public float wingScale = 1.0f;
+    public int wingColor = 0xFFFFFF;
+    public int hatColor = 0xFFFFFF;
+    public boolean keepAspect = true;
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File FILE = new File(
             FabricLoader.getInstance().getConfigDir().toFile(),
