@@ -149,7 +149,6 @@ public class VisualsScreen extends Screen {
         ctx.fill(winX + 1, winY + 1, winX + sidebarW, winY + winH - 1, panel);
         ctx.drawText(this.textRenderer, "ma0z visuals", winX + 14, winY + 12, 0xFFFFFFFF, true);
 
-        // Левая панель с группами (иконки-буквы)
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
         int gy = winY + 50;
         for (String g : groups) {
@@ -160,7 +159,6 @@ public class VisualsScreen extends Screen {
             gy += 30;
         }
 
-        // Верх: заголовок, поиск, шестерёнка
         ctx.drawText(this.textRenderer, activeGroup, winX + sidebarW + 12, winY + 14, 0xFFFFFFFF, true);
         ctx.fill(winX + winW - 220, winY + 10, winX + winW - 40, winY + 30, border);
         ctx.drawText(this.textRenderer, "Поиск", winX + winW - 212, winY + 16, 0xFF777777, false);
@@ -173,7 +171,6 @@ public class VisualsScreen extends Screen {
             card.render(ctx, this.textRenderer, mouseX, mouseY, border, accent);
         }
 
-        // Правое подменю
         if (selectedCardId != null && panelAnim > 0.01f) {
             int subW = 220, subH = 340;
             int subX = winX + winW + 10;
@@ -308,15 +305,15 @@ public class VisualsScreen extends Screen {
             }
         }
 
-        // Внизу слева бейдж юзера (как на референсе)
+        // Бейдж юзера слева внизу
         ctx.drawText(this.textRenderer, "ma0zzz", winX + 14, winY + winH - 30, 0xFFFFFFFF, true);
         ctx.drawText(this.textRenderer, "User", winX + 14, winY + winH - 18, 0xFF777777, false);
 
-        ctx.fill(winX + 8, winY + winH - 32, winX + sidebarW - 8, winY + winH - 8, 0x00000000);
-        ctx.drawText(this.textRenderer, "Выйти", winX + 30, winY + winH - 26, 0xFFFF5555, false);
+        // Кнопка "Выйти" — правее бейджа, чтобы не налезала
+        ctx.drawText(this.textRenderer, "Выйти", winX + sidebarW + 14, winY + winH - 24, 0xFFFF5555, false);
 
         ctx.drawText(this.textRenderer, "Мод косметический. Проверяй правила сервера.",
-                winX + sidebarW + 12, winY + winH - 16, 0xFFFF6666, false);
+                winX + sidebarW + 70, winY + winH - 24, 0xFFFF6666, false);
     }
 
     private String getIcon(String group) {
@@ -402,8 +399,9 @@ public class VisualsScreen extends Screen {
 
         int sidebarW = 140;
 
-        if (mouseX >= winX + 8 && mouseX <= winX + sidebarW - 8 &&
-                mouseY >= winY + winH - 32 && mouseY <= winY + winH - 8) {
+        // "Выйти" — теперь правее бейджа
+        if (mouseX >= winX + sidebarW + 10 && mouseX <= winX + sidebarW + 70 &&
+                mouseY >= winY + winH - 32 && mouseY <= winY + winH - 12) {
             this.close();
             return true;
         }
