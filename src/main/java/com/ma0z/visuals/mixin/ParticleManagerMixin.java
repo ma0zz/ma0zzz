@@ -6,20 +6,21 @@ import net.minecraft.particle.ParticleTypes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientWorld.class)
 public class ParticleManagerMixin {
+
     @Inject(
-            method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;",
+            method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)V",
             at = @At("HEAD"),
             cancellable = true
     )
     private void ma0z$blockCrit(ParticleEffect parameters, double x, double y, double z,
                                double velocityX, double velocityY, double velocityZ,
-                               CallbackInfoReturnable<Object> cir) {
+                               CallbackInfo ci) {
         if (parameters != null && parameters.getType() == ParticleTypes.CRIT) {
-            cir.setReturnValue(null);
+            ci.cancel();
         }
     }
 }
