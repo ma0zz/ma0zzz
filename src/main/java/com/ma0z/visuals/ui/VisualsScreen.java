@@ -18,6 +18,8 @@ public class VisualsScreen extends Screen {
 
     private final List<CardWidget> cards = new ArrayList<>();
     private String activeGroup = "Cosmetics";
+    private String selectedCardId = null;
+    private boolean panelOpen = false;
 
     public VisualsScreen() {
         super(Text.literal("ma0z visuals"));
@@ -33,7 +35,7 @@ public class VisualsScreen extends Screen {
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
         int cardW = 150, cardH = 50;
-        int startX = 210, startY = 80;
+        int startX = 200, startY = 80;
         int col = 0, row = 0;
 
         Object[][] data;
@@ -99,6 +101,26 @@ public class VisualsScreen extends Screen {
 
         for (CardWidget card : cards) card.render(ctx, this.textRenderer, mouseX, mouseY);
 
+        // Выдвижная панель настроек справа
+        if (panelOpen && selectedCardId != null) {
+            int panelX = this.width - 180;
+            ctx.fill(panelX, 80, this.width, this.height - 60, PANEL);
+            ctx.fill(panelX, 80, panelX + 1, this.height - 60, BORDER);
+            ctx.drawText(this.textRenderer, "Настройки: " + selectedCardId, panelX + 10, 90, 0xFFFFFFFF, true);
+
+            // Ползунок размера
+            ctx.drawText(this.textRenderer, "Размер", panelX + 10, 130, 0xFFAAAAAA, false);
+            ctx.fill(panelX + 10, 145, this.width - 10, 150, BORDER);
+            ctx.fill(panelX + 10, 145, panelX + 90, 150, ACCENT);
+
+            ctx.drawText(this.textRenderer, "Цвет", panelX + 10, 170, 0xFFAAAAAA, false);
+            int[] colors = {0xFFFFFF, 0xFF5555, 0x55FF55, 0x5555FF, 0xFFFF55, 0xFF55FF};
+            for (int i = 0; i < colors.length; i++) {
+                int cx = panelX + 10 + i * 22;
+                ctx.fill(cx, 185, cx + 18, 203, 0xFF000000 | colors[i]);
+            }
+        }
+
         ctx.fill(8, this.height - 36, sidebarW - 8, this.height - 12, 0xFF2A1418);
         ctx.drawText(this.textRenderer, "Выйти", 60, this.height - 28, 0xFFFF5555, false);
 
@@ -127,6 +149,11 @@ public class VisualsScreen extends Screen {
 
         Ma0zConfig cfg = Ma0zVisualsClient.config;
         for (CardWidget card : cards) {
+            if (card.gearClicked(mouseX, mouseY)) {
+                selectedCardId = card.id;
+                panelOpen = true;
+                return true;
+            }
             if (card.mouseClicked(mouseX, mouseY)) {
                 if (card.id.equals("skinPhoto")) {
                     this.close();
