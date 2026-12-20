@@ -109,7 +109,7 @@ public class PhotoPickerScreen extends Screen {
             if (mx >= x && mx <= x + 64 && my >= y && my <= y + 64) {
                 String name = files.get(i).getName();
                 if (isParticle) {
-                    com.ma0z.visuals.Ma0zVisualsClient.config.particleType = name;
+                    com.ma0z.visuals.Ma0zVisualsClient.config.particleFile = name;
                     com.ma0z.visuals.Ma0zVisualsClient.config.trailParticles = true;
                 } else {
                     com.ma0z.visuals.Ma0zVisualsClient.config.skinPhotoFile = name;
