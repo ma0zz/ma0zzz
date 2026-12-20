@@ -3,6 +3,7 @@ package com.ma0z.visuals.ui;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.text.Text;
@@ -42,7 +43,7 @@ public class PhotoPickerScreen extends Screen {
         if (!folder.exists()) folder.mkdirs();
 
         File[] list = folder.listFiles((dir, name) ->
-                name.toLowerCase().endsWith(".png") || name.toLowerCase().endsWith(".jpg"));
+                name.toLowerCase().endsWith(".png"));
         if (list != null) {
             for (File f : list) files.add(f);
         }
@@ -96,9 +97,7 @@ public class PhotoPickerScreen extends Screen {
             int y = tileY.get(i);
             ctx.fill(x - 2, y - 2, x + 66, y + 66, PANEL);
             ctx.fill(x - 1, y - 1, x + 65, y + 65, BORDER);
-            // В 1.21.4 drawTexture требует рендер-слой.
-            // Используем ванильный слой GUI (RenderLayer::getGuiTextured).
-            ctx.drawTexture(net.minecraft.client.render.RenderLayer::getGuiTextured,
+            ctx.drawTexture(RenderLayer::getGuiTextured,
                     textures.get(i), x, y, 0f, 0f, 64, 64, 64, 64, 64, 64);
             String name = files.get(i).getName();
             if (name.length() > 10) name = name.substring(0, 10) + "..";
