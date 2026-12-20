@@ -10,22 +10,6 @@ public class RenderModule {
     public static void tick(MinecraftClient client) {
         if (client.player == null || client.world == null) return;
 
-        // Trail Particles
-        if (Ma0zVisualsClient.config.trailParticles) {
-            double x = client.player.getX();
-            double y = client.player.getY() + 1.0;
-            double z = client.player.getZ();
-            float size = Ma0zVisualsClient.config.particleSize;
-            int count = Math.max(1, (int) (size * 2));
-            for (int i = 0; i < count; i++) {
-                client.world.addParticle(ParticleTypes.FLAME,
-                        x + (Math.random() - 0.5) * 0.6,
-                        y + Math.random() * 0.8,
-                        z + (Math.random() - 0.5) * 0.6,
-                        0, 0.01, 0);
-            }
-        }
-
         // Anti AFK (микро-поворот)
         if (Ma0zVisualsClient.config.antiAfk && client.player.age % 200 == 0) {
             client.player.setYaw(client.player.getYaw() + 0.1f);
@@ -37,6 +21,26 @@ public class RenderModule {
             zoomCurrent += (target - zoomCurrent) * (0.05f + Ma0zVisualsClient.config.zoomSmoothness * 0.2f);
         } else {
             zoomCurrent += (1.0f - zoomCurrent) * 0.1f;
+        }
+    }
+
+    // Вызывается ТОЛЬКО при ударе по сущности
+    public static void onAttack(MinecraftClient client) {
+        if (client.player == null || client.world == null) return;
+        if (!Ma0zVisualsClient.config.trailParticles) return;
+
+        double x = client.player.getX();
+        double y = client.player.getY() + 1.0;
+        double z = client.player.getZ();
+        float size = Ma0zVisualsClient.config.particleSize;
+        int count = Math.max(1, (int) (size * 4));
+
+        for (int i = 0; i < count; i++) {
+            client.world.addParticle(ParticleTypes.CRIT,
+                    x + (Math.random() - 0.5) * 1.0,
+                    y + (Math.random() - 0.5) * 1.0,
+                    z + (Math.random() - 0.5) * 1.0,
+                    0, 0.05, 0);
         }
     }
 
