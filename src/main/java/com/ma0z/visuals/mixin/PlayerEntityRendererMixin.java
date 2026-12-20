@@ -18,7 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
 
-    @Inject(method = "render", at = @At("TAIL"), require = 0)
+    @Inject(
+            method = "render(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+            at = @At("TAIL")
+    )
     private void ma0z$renderCosmetics(PlayerEntityRenderState state, MatrixStack matrices,
                                      VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
         if (MinecraftClient.getInstance().player == null) return;
@@ -27,7 +30,6 @@ public class PlayerEntityRendererMixin {
 
         matrices.push();
         if (cfg.wings) drawWings(vertexConsumers, matrices, light, cfg);
-        if (cfg.customCape) drawCape(vertexConsumers, matrices, light);
         if (cfg.hats) drawHat(vertexConsumers, matrices, light, cfg);
         matrices.pop();
     }
@@ -67,14 +69,6 @@ public class PlayerEntityRendererMixin {
         quad(vc, m, 0.1f, yTop, zBase, 0.85f * s, yTop + 0.25f, zBase - 0.4f * s,
                 0.75f * s, yBot, zBase - 0.3f * s, 0.1f, yBot, zBase,
                 0, 0, 1, 1, r, g, b, light);
-    }
-
-    private void drawCape(VertexConsumerProvider vcp, MatrixStack matrices, int light) {
-        VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(Ma0zVisualsClient.TEX_CAPE));
-        Matrix4f m = matrices.peek().getPositionMatrix();
-        quad(vc, m, -0.25f, 1.35f, -0.16f, 0.25f, 1.35f, -0.16f,
-                0.25f, 0.35f, -0.16f, -0.25f, 0.35f, -0.16f,
-                0, 0, 1, 1, 1f, 1f, 1f, light);
     }
 
     private void drawHat(VertexConsumerProvider vcp, MatrixStack matrices, int light, Ma0zConfig cfg) {
