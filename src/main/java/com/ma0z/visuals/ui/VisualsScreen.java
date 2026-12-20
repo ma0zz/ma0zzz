@@ -397,4 +397,119 @@ public class VisualsScreen extends Screen {
                     if (mouseY >= subPalY && mouseY <= subPalY + 12 && mouseX >= subPalX && mouseX <= subPalX + subPalW) {
                         float hue = (float) ((mouseX - subPalX) / subPalW);
                         int color = java.awt.Color.HSBtoRGB(hue, 0.2f, 0.15f) & 0xFFFFFF;
-                        Ma0zVisualsClient.config.submenuColor = 
+                        Ma0zVisualsClient.config.submenuColor = 0xFF000000 | color;
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                } else if (selectedCardId.equals("themes")) {
+                    for (int i = 0; i < themeBgs.size(); i++) {
+                        int tx = themeBgX.get(i);
+                        int ty = themeBgY.get(i);
+                        if (mouseX >= tx && mouseX <= tx + 32 && mouseY >= ty && mouseY <= ty + 32) {
+                            Ma0zVisualsClient.config.menuBackground = themeBgs.get(i).getName();
+                            Ma0zVisualsClient.config.save();
+                            return true;
+                        }
+                    }
+                    int sliderX = subX + 8, sliderY = subY + 164, sliderW = subW - 16;
+                    if (mouseY >= sliderY - 4 && mouseY <= sliderY + 8 &&
+                            mouseX >= sliderX && mouseX <= sliderX + sliderW) {
+                        Ma0zVisualsClient.config.menuBlur = (float) ((mouseX - sliderX) / sliderW);
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                    if (mouseY >= sliderY + 16 && mouseY <= sliderY + 28 &&
+                            mouseX >= sliderX && mouseX <= sliderX + sliderW) {
+                        Ma0zVisualsClient.config.menuCornerRadius = (int) (((mouseX - sliderX) / sliderW) * 20f);
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                    int subPalX = subX + 8, subPalY = subY + 228, subPalW = subW - 16;
+                    if (mouseY >= subPalY && mouseY <= subPalY + 12 && mouseX >= subPalX && mouseX <= subPalX + subPalW) {
+                        float hue = (float) ((mouseX - subPalX) / subPalW);
+                        int color = java.awt.Color.HSBtoRGB(hue, 0.2f, 0.15f) & 0xFFFFFF;
+                        Ma0zVisualsClient.config.submenuColor = 0xFF000000 | color;
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                } else {
+                    int sliderX = subX + 8, sliderY = subY + 48, sliderW = subW - 16;
+                    if (mouseY >= sliderY - 4 && mouseY <= sliderY + 8 &&
+                            mouseX >= sliderX && mouseX <= sliderX + sliderW) {
+                        Ma0zVisualsClient.config.particleSize = (float) ((mouseX - sliderX) / sliderW) * 2f;
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                    int palX = subX + 8, palY = subY + 78, palW = subW - 16;
+                    if (mouseY >= palY && mouseY <= palY + 12 && mouseX >= palX && mouseX <= palX + palW) {
+                        float hue = (float) ((mouseX - palX) / palW);
+                        int color = java.awt.Color.HSBtoRGB(hue, 1f, 1f) & 0xFFFFFF;
+                        Ma0zVisualsClient.config.tintColor = color;
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                    int brX = subX + 8, brY = subY + 112, brW = subW - 16;
+                    if (mouseY >= brY && mouseY <= brY + 12 && mouseX >= brX && mouseX <= brX + brW) {
+                        float hue = (float) ((mouseX - brX) / brW);
+                        int color = java.awt.Color.HSBtoRGB(hue, 0.7f, 0.7f) & 0xFFFFFF;
+                        Ma0zVisualsClient.config.borderColor = 0xFF000000 | color;
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                    int subPalX = subX + 8, subPalY = subY + 146, subPalW = subW - 16;
+                    if (mouseY >= subPalY && mouseY <= subPalY + 12 && mouseX >= subPalX && mouseX <= subPalX + subPalW) {
+                        float hue = (float) ((mouseX - subPalX) / subPalW);
+                        int color = java.awt.Color.HSBtoRGB(hue, 0.2f, 0.15f) & 0xFFFFFF;
+                        Ma0zVisualsClient.config.submenuColor = 0xFF000000 | color;
+                        Ma0zVisualsClient.config.save();
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // Карточки
+        Ma0zConfig cfg = Ma0zVisualsClient.config;
+        for (CardWidget card : cards) {
+            if (card.gearClicked(mouseX, mouseY)) {
+                if (selectedCardId != null && selectedCardId.equals(card.id)) {
+                    selectedCardId = null;
+                    panelTarget = false;
+                } else {
+                    selectedCardId = card.id;
+                    panelTarget = true;
+                    panelAnim = 0f;
+                }
+                return true;
+            }
+            if (card.mouseClicked(mouseX, mouseY)) {
+                if (card.id.equals("themes")) {
+                    cfg.theme = (cfg.theme + 1) % 3;
+                    cfg.save();
+                    applyTheme();
+                    return true;
+                } else if (card.id.equals("keybinds")) {
+                    this.close();
+                    MinecraftClient.getInstance().setScreen(new KeybindsScreen());
+                    return true;
+                } else if (card.id.equals("customCape")) { cfg.customCape = !cfg.customCape; card.active = cfg.customCape; }
+                else if (card.id.equals("wings")) { cfg.wings = !cfg.wings; card.active = cfg.wings; }
+                else if (card.id.equals("hats")) { cfg.hats = !cfg.hats; card.active = cfg.hats; }
+                else if (card.id.equals("nametags")) { cfg.nametags = !cfg.nametags; card.active = cfg.nametags; }
+                else if (card.id.equals("zoom")) { cfg.zoom = !cfg.zoom; card.active = cfg.zoom; }
+                else if (card.id.equals("antiAfk")) { cfg.antiAfk = !cfg.antiAfk; card.active = cfg.antiAfk; }
+                else if (card.id.equals("skinPhoto")) { cfg.skinPhoto = !cfg.skinPhoto; card.active = cfg.skinPhoto; }
+                else if (card.id.equals("trailParticles")) { cfg.trailParticles = !cfg.trailParticles; card.active = cfg.trailParticles; }
+
+                cfg.save();
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}
