@@ -70,6 +70,7 @@ public class Ma0zVisualsClient implements ClientModInitializer {
                 NativeImage img = NativeImage.read(fis);
                 NativeImageBackedTexture tex = new NativeImageBackedTexture(img);
                 MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
+                tex.upload(); // <-- БЕЗ ЭТОГО ТЕКСТУРА ПУСТАЯ!
             }
         } catch (Exception e) {
             e.printStackTrace();
