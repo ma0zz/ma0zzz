@@ -36,6 +36,16 @@ public class VisualsScreen extends Screen {
     private final List<Integer> capeX = new ArrayList<>();
     private final List<Integer> capeY = new ArrayList<>();
 
+    private final List<File> wingFiles = new ArrayList<>();
+    private final List<Identifier> wingTex = new ArrayList<>();
+    private final List<Integer> wingX = new ArrayList<>();
+    private final List<Integer> wingY = new ArrayList<>();
+
+    private final List<File> hatFiles = new ArrayList<>();
+    private final List<Identifier> hatTex = new ArrayList<>();
+    private final List<Integer> hatX = new ArrayList<>();
+    private final List<Integer> hatY = new ArrayList<>();
+
     private final List<File> particleFiles = new ArrayList<>();
     private final List<Identifier> particleTex = new ArrayList<>();
     private final List<Integer> particleX = new ArrayList<>();
@@ -172,7 +182,7 @@ public class VisualsScreen extends Screen {
         }
 
         if (selectedCardId != null && panelAnim > 0.01f) {
-            int subW = 220, subH = 340;
+            int subW = 220, subH = 360;
             int subX = winX + winW + 10;
             int subY = winY;
             int offset = (int) ((1f - panelAnim) * 30);
@@ -218,30 +228,57 @@ public class VisualsScreen extends Screen {
                 ctx.drawText(this.textRenderer, "Выбрано: " + (chosenName.isEmpty() ? "нет" : chosenName),
                         subX + 8, subY + 150, 0xFFAAAAAA, false);
             } else if (selectedCardId.equals("wings")) {
-                ctx.drawText(this.textRenderer, "Модель", subX + 8, subY + 34, 0xFFAAAAAA, false);
-                String[] models = {"model1", "model2", "model3"};
+                loadFolder("config/ma0zvisuals/wings", wingFiles, wingTex, wingX, wingY, "wg");
+                int perRow = 4, tile = 32, pad = 8;
+                for (int i = 0; i < wingFiles.size(); i++) {
+                    int px = subX + 8 + (i % perRow) * (tile + pad);
+                    int py = subY + 34 + (i / perRow) * (tile + pad);
+                    boolean chosen = wingFiles.get(i).getName().equals(Ma0zVisualsClient.config.wingsFile);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? (accent | 0xFF000000) : border);
+                    ctx.drawTexture(RenderLayer::getGuiTextured,
+                            wingTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
+                    wingX.set(i, px);
+                    wingY.set(i, py);
+                }
+                ctx.drawText(this.textRenderer, "Модель (3D)", subX + 8, subY + 86, 0xFFAAAAAA, false);
+                String[] models = {"vshape", "wide", "angel"};
                 for (int i = 0; i < models.length; i++) {
-                    int bx = subX + 8 + i * 64, by = subY + 50;
+                    int bx = subX + 8 + i * 68, by = subY + 102;
                     boolean chosen = models[i].equals(Ma0zVisualsClient.config.wingsModel);
-                    ctx.fill(bx, by, bx + 58, by + 20, chosen ? (accent | 0xFF000000) : border);
-                    ctx.drawText(this.textRenderer, models[i], bx + 6, by + 6, 0xFFFFFFFF, false);
+                    ctx.fill(bx, by, bx + 62, by + 20, chosen ? (accent | 0xFF000000) : border);
+                    ctx.drawText(this.textRenderer, models[i], bx + 4, by + 6, 0xFFFFFFFF, false);
                 }
-                ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 80, 0xFFAAAAAA, false);
-                drawRoundSlider(ctx, subX + 8, subY + 98, subW - 16,
+                ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 132, 0xFFAAAAAA, false);
+                drawRoundSlider(ctx, subX + 8, subY + 150, subW - 16,
                         Math.min(1f, Ma0zVisualsClient.config.wingsScale / 2f));
-                ctx.drawText(this.textRenderer, "Палитра", subX + 8, subY + 118, 0xFFAAAAAA, false);
-                drawHueSlider(ctx, subX + 8, subY + 136, subW - 16, 12, Ma0zVisualsClient.config.wingsColor);
+                ctx.drawText(this.textRenderer, "Палитра", subX + 8, subY + 170, 0xFFAAAAAA, false);
+                drawHueSlider(ctx, subX + 8, subY + 188, subW - 16, 12, Ma0zVisualsClient.config.wingsColor);
             } else if (selectedCardId.equals("hats")) {
-                ctx.drawText(this.textRenderer, "Модель", subX + 8, subY + 34, 0xFFAAAAAA, false);
-                String[] models = {"hat1", "hat2", "hat3"};
-                for (int i = 0; i < models.length; i++) {
-                    int bx = subX + 8 + i * 64, by = subY + 50;
-                    boolean chosen = models[i].equals(Ma0zVisualsClient.config.hatModel);
-                    ctx.fill(bx, by, bx + 58, by + 20, chosen ? (accent | 0xFF000000) : border);
-                    ctx.drawText(this.textRenderer, models[i], bx + 6, by + 6, 0xFFFFFFFF, false);
+                loadFolder("config/ma0zvisuals/hats", hatFiles, hatTex, hatX, hatY, "ht");
+                int perRow = 4, tile = 32, pad = 8;
+                for (int i = 0; i < hatFiles.size(); i++) {
+                    int px = subX + 8 + (i % perRow) * (tile + pad);
+                    int py = subY + 34 + (i / perRow) * (tile + pad);
+                    boolean chosen = hatFiles.get(i).getName().equals(Ma0zVisualsClient.config.hatFile);
+                    ctx.fill(px - 2, py - 2, px + tile + 2, py + tile + 2, chosen ? (accent | 0xFF000000) : border);
+                    ctx.drawTexture(RenderLayer::getGuiTextured,
+                            hatTex.get(i), px, py, 0f, 0f, tile, tile, tile, tile, tile, tile);
+                    hatX.set(i, px);
+                    hatY.set(i, py);
                 }
-                ctx.drawText(this.textRenderer, "Палитра", subX + 8, subY + 80, 0xFFAAAAAA, false);
-                drawHueSlider(ctx, subX + 8, subY + 98, subW - 16, 12, Ma0zVisualsClient.config.hatColor);
+                ctx.drawText(this.textRenderer, "Модель (3D)", subX + 8, subY + 86, 0xFFAAAAAA, false);
+                String[] models = {"cone", "brim", "crown"};
+                for (int i = 0; i < models.length; i++) {
+                    int bx = subX + 8 + i * 68, by = subY + 102;
+                    boolean chosen = models[i].equals(Ma0zVisualsClient.config.hatModel);
+                    ctx.fill(bx, by, bx + 62, by + 20, chosen ? (accent | 0xFF000000) : border);
+                    ctx.drawText(this.textRenderer, models[i], bx + 4, by + 6, 0xFFFFFFFF, false);
+                }
+                ctx.drawText(this.textRenderer, "Размер", subX + 8, subY + 132, 0xFFAAAAAA, false);
+                drawRoundSlider(ctx, subX + 8, subY + 150, subW - 16,
+                        Math.min(1f, Ma0zVisualsClient.config.hatScale / 2f));
+                ctx.drawText(this.textRenderer, "Палитра", subX + 8, subY + 170, 0xFFAAAAAA, false);
+                drawHueSlider(ctx, subX + 8, subY + 188, subW - 16, 12, Ma0zVisualsClient.config.hatColor);
             } else if (selectedCardId.equals("trailParticles")) {
                 loadFolder("config/ma0zvisuals/particles", particleFiles, particleTex, particleX, particleY, "pt");
                 int perRow = 4, tile = 32, pad = 8;
@@ -383,6 +420,7 @@ public class VisualsScreen extends Screen {
         switch (name) {
             case "skinPhotoScale" -> Ma0zVisualsClient.config.skinPhotoScale = Math.max(0.2f, rel * max);
             case "wingsScale" -> Ma0zVisualsClient.config.wingsScale = Math.max(0.2f, rel * max);
+            case "hatScale" -> Ma0zVisualsClient.config.hatScale = Math.max(0.2f, rel * max);
             case "particleSize" -> Ma0zVisualsClient.config.particleSize = Math.max(0.2f, rel * max);
             case "nametagSize" -> Ma0zVisualsClient.config.nametagSize = Math.max(0.2f, rel * max);
             case "zoomSmoothness" -> Ma0zVisualsClient.config.zoomSmoothness = rel;
@@ -430,7 +468,7 @@ public class VisualsScreen extends Screen {
                         Ma0zVisualsClient.config.skinPhotoFile = skinPhotos.get(i).getName();
                         Ma0zVisualsClient.config.skinPhoto = true;
                         Ma0zVisualsClient.config.save();
-                        Ma0zVisualsClient.reloadSkinPhoto();
+                        Ma0zVisualsClient.reloadAllTextures(); // исправлено
                         return true;
                     }
                 }
@@ -446,40 +484,66 @@ public class VisualsScreen extends Screen {
                         Ma0zVisualsClient.config.capeFile = capeFiles.get(i).getName();
                         Ma0zVisualsClient.config.customCape = true;
                         Ma0zVisualsClient.config.save();
+                        Ma0zVisualsClient.reloadAllTextures();
                         return true;
                     }
                 }
             } else if (selectedCardId.equals("wings")) {
-                String[] models = {"model1", "model2", "model3"};
+                for (int i = 0; i < wingFiles.size(); i++) {
+                    int px = wingX.get(i), py = wingY.get(i);
+                    if (mouseX >= px && mouseX <= px + 32 && mouseY >= py && mouseY <= py + 32) {
+                        Ma0zVisualsClient.config.wingsFile = wingFiles.get(i).getName();
+                        Ma0zVisualsClient.config.wings = true;
+                        Ma0zVisualsClient.config.save();
+                        Ma0zVisualsClient.reloadAllTextures();
+                        return true;
+                    }
+                }
+                String[] models = {"vshape", "wide", "angel"};
                 for (int i = 0; i < models.length; i++) {
-                    int bx = subX + 8 + i * 64, by = subY + 50;
-                    if (mouseX >= bx && mouseX <= bx + 58 && mouseY >= by && mouseY <= by + 20) {
+                    int bx = subX + 8 + i * 68, by = subY + 102;
+                    if (mouseX >= bx && mouseX <= bx + 62 && mouseY >= by && mouseY <= by + 20) {
                         Ma0zVisualsClient.config.wingsModel = models[i];
                         Ma0zVisualsClient.config.save();
                         return true;
                     }
                 }
-                if (isSlider(subX + 8, subY + 98, subW - 16, mouseX, mouseY)) {
+                if (isSlider(subX + 8, subY + 150, subW - 16, mouseX, mouseY)) {
                     activeSlider = "wingsScale";
                     updateSlider("wingsScale", mouseX, subX + 8, subW - 16, 2f);
                     return true;
                 }
-                if (isHue(subX + 8, subY + 136, subW - 16, mouseX, mouseY)) {
+                if (isHue(subX + 8, subY + 188, subW - 16, mouseX, mouseY)) {
                     Ma0zVisualsClient.config.wingsColor = hueFromMouse(mouseX, subX + 8, subW - 16);
                     Ma0zVisualsClient.config.save();
                     return true;
                 }
             } else if (selectedCardId.equals("hats")) {
-                String[] models = {"hat1", "hat2", "hat3"};
+                for (int i = 0; i < hatFiles.size(); i++) {
+                    int px = hatX.get(i), py = hatY.get(i);
+                    if (mouseX >= px && mouseX <= px + 32 && mouseY >= py && mouseY <= py + 32) {
+                        Ma0zVisualsClient.config.hatFile = hatFiles.get(i).getName();
+                        Ma0zVisualsClient.config.hats = true;
+                        Ma0zVisualsClient.config.save();
+                        Ma0zVisualsClient.reloadAllTextures();
+                        return true;
+                    }
+                }
+                String[] models = {"cone", "brim", "crown"};
                 for (int i = 0; i < models.length; i++) {
-                    int bx = subX + 8 + i * 64, by = subY + 50;
-                    if (mouseX >= bx && mouseX <= bx + 58 && mouseY >= by && mouseY <= by + 20) {
+                    int bx = subX + 8 + i * 68, by = subY + 102;
+                    if (mouseX >= bx && mouseX <= bx + 62 && mouseY >= by && mouseY <= by + 20) {
                         Ma0zVisualsClient.config.hatModel = models[i];
                         Ma0zVisualsClient.config.save();
                         return true;
                     }
                 }
-                if (isHue(subX + 8, subY + 98, subW - 16, mouseX, mouseY)) {
+                if (isSlider(subX + 8, subY + 150, subW - 16, mouseX, mouseY)) {
+                    activeSlider = "hatScale";
+                    updateSlider("hatScale", mouseX, subX + 8, subW - 16, 2f);
+                    return true;
+                }
+                if (isHue(subX + 8, subY + 188, subW - 16, mouseX, mouseY)) {
                     Ma0zVisualsClient.config.hatColor = hueFromMouse(mouseX, subX + 8, subW - 16);
                     Ma0zVisualsClient.config.save();
                     return true;
@@ -606,6 +670,7 @@ public class VisualsScreen extends Screen {
             switch (activeSlider) {
                 case "skinPhotoScale" -> Ma0zVisualsClient.config.skinPhotoScale = Math.max(0.2f, rel * 2f);
                 case "wingsScale" -> Ma0zVisualsClient.config.wingsScale = Math.max(0.2f, rel * 2f);
+                case "hatScale" -> Ma0zVisualsClient.config.hatScale = Math.max(0.2f, rel * 2f);
                 case "particleSize" -> Ma0zVisualsClient.config.particleSize = Math.max(0.2f, rel * 4f);
                 case "nametagSize" -> Ma0zVisualsClient.config.nametagSize = Math.max(0.2f, rel * 2f);
                 case "zoomSmoothness" -> Ma0zVisualsClient.config.zoomSmoothness = rel;
