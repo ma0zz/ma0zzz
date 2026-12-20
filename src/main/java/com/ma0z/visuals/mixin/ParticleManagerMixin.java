@@ -10,9 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientWorld.class)
 public class ParticleManagerMixin {
-
     @Inject(
-            method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)V",
+            method = "addParticleClient(Lnet/minecraft/particle/ParticleEffect;DDDDDD)V",
             at = @At("HEAD"),
             cancellable = true
     )
