@@ -1,4 +1,5 @@
 package com.ma0z.visuals.config;
+package com.ma0z.visuals.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -17,6 +18,10 @@ public class Ma0zConfig {
     public boolean nametags = true;
     public boolean zoom = false;
     public boolean antiAfk = false;
+
+    public String skinPhotoFile = "skinphoto.png";
+    public String particleType = "star.png";
+    public int tintColor = 0xFFFFFF;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File FILE = new File(
