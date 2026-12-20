@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class Ma0zConfig {
+    // Все выключены по умолчанию!
     public boolean skinPhoto = false;
     public boolean customCape = false;
     public boolean wings = false;
