@@ -31,12 +31,12 @@ public class VisualsScreen extends Screen {
         cards.clear();
         Ma0zConfig cfg = Ma0zVisualsClient.config;
 
+        // Размеры карточек под четкий рендер (в GUI-пикселях)
         int cardW = 150, cardH = 50;
         int startX = 210, startY = 80;
         int col = 0, row = 0;
 
         Object[][] data;
-
         if (activeGroup.equals("Cosmetics")) {
             data = new Object[][]{
                     {"skinPhoto", "Skin Photo", "Фото на скин", cfg.skinPhoto},
@@ -74,26 +74,23 @@ public class VisualsScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Фон на весь экран
+        // Чистый фон без размытия
         ctx.fill(0, 0, this.width, this.height, BG);
 
-        // Сайдбар (слева)
         int sidebarW = 180;
         ctx.fill(0, 0, sidebarW, this.height, PANEL);
         ctx.fill(sidebarW, 0, sidebarW + 1, this.height, BORDER);
 
-        // Заголовок
         ctx.drawText(this.textRenderer, "ma0z visuals", 15, 15, 0xFFFFFFFF, true);
 
-        // Группы
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
         int gy = 60;
-        for (int i = 0; i < groups.length; i++) {
-            boolean active = groups[i].equals(activeGroup);
+        for (String g : groups) {
+            boolean active = g.equals(activeGroup);
             if (active) {
                 ctx.fill(8, gy - 3, sidebarW - 8, gy + 13, ACCENT);
             }
-            ctx.drawText(this.textRenderer, groups[i], 15, gy,
+            ctx.drawText(this.textRenderer, g, 15, gy,
                     active ? 0xFFFFFFFF : 0xFFAAAAAA, false);
             gy += 26;
         }
@@ -102,39 +99,31 @@ public class VisualsScreen extends Screen {
         ctx.fill(210, 20, 400, 44, PANEL);
         ctx.drawText(this.textRenderer, "Поиск...", 220, 30, 0xFF777777, false);
 
-        // Статус фото
         String status = SkinPhotoUtil.hasPhoto() ? "Фото: загружено" : "Фото: не выбрано";
         ctx.drawText(this.textRenderer, status, 210, 56, 0xFFAAAAAA, false);
 
-        // Карточки
         for (CardWidget card : cards) {
             card.render(ctx, this.textRenderer, mouseX, mouseY);
         }
 
-        // Кнопка Выйти
         ctx.fill(8, this.height - 36, sidebarW - 8, this.height - 12, 0xFF2A1418);
         ctx.drawText(this.textRenderer, "Выйти", 60, this.height - 28, 0xFFFF5555, false);
 
-        // Предупреждение
         ctx.drawText(this.textRenderer,
                 "Мод косметический. Проверяй правила сервера.",
                 210, this.height - 20, 0xFFFF6666, false);
-
-        super.render(ctx, mouseX, mouseY, delta);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int sidebarW = 180;
 
-        // Кнопка выйти
         if (mouseX >= 8 && mouseX <= sidebarW - 8 &&
                 mouseY >= this.height - 36 && mouseY <= this.height - 12) {
             this.close();
             return true;
         }
 
-        // Клик по группам в сайдбаре
         String[] groups = {"Cosmetics", "Render", "Player", "Util"};
         int gy = 60;
         for (String g : groups) {
@@ -146,7 +135,6 @@ public class VisualsScreen extends Screen {
             gy += 26;
         }
 
-        // Клик по карточкам
         Ma0zConfig cfg = Ma0zVisualsClient.config;
         for (CardWidget card : cards) {
             if (card.mouseClicked(mouseX, mouseY)) {
