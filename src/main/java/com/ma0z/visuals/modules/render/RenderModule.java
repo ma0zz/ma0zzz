@@ -2,6 +2,7 @@ package com.ma0z.visuals.modules.render;
 
 import com.ma0z.visuals.Ma0zVisualsClient;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleTypes;
 
 public class RenderModule {
@@ -10,12 +11,10 @@ public class RenderModule {
     public static void tick(MinecraftClient client) {
         if (client.player == null || client.world == null) return;
 
-        // Anti AFK (микро-поворот)
         if (Ma0zVisualsClient.config.antiAfk && client.player.age % 200 == 0) {
             client.player.setYaw(client.player.getYaw() + 0.1f);
         }
 
-        // Zoom (плавный)
         if (Ma0zVisualsClient.config.zoom) {
             float target = 1.0f + Ma0zVisualsClient.config.zoomDistance;
             zoomCurrent += (target - zoomCurrent) * (0.05f + Ma0zVisualsClient.config.zoomSmoothness * 0.2f);
@@ -24,22 +23,22 @@ public class RenderModule {
         }
     }
 
-    // Вызывается ТОЛЬКО при ударе по сущности
-    public static void onAttack(MinecraftClient client) {
-        if (client.player == null || client.world == null) return;
+    // Вызывается при ударе по сущности. target — тот, кого ударили.
+    public static void onAttack(MinecraftClient client, Entity target) {
+        if (client.player == null || client.world == null || target == null) return;
         if (!Ma0zVisualsClient.config.trailParticles) return;
 
-        double x = client.player.getX();
-        double y = client.player.getY() + 1.0;
-        double z = client.player.getZ();
+        double x = target.getX();
+        double y = target.getY() + target.getHeight() / 2.0;
+        double z = target.getZ();
         float size = Ma0zVisualsClient.config.particleSize;
         int count = Math.max(1, (int) (size * 4));
 
         for (int i = 0; i < count; i++) {
             client.world.addParticle(ParticleTypes.CRIT,
-                    x + (Math.random() - 0.5) * 1.0,
-                    y + (Math.random() - 0.5) * 1.0,
-                    z + (Math.random() - 0.5) * 1.0,
+                    x + (Math.random() - 0.5) * 0.8,
+                    y + (Math.random() - 0.5) * 0.8,
+                    z + (Math.random() - 0.5) * 0.8,
                     0, 0.05, 0);
         }
     }
