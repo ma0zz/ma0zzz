@@ -22,8 +22,7 @@ public class PlayerEntityRendererMixin {
     private static final Identifier CAPE_TEX = Identifier.of("ma0zvisuals", "cape");
     private static final Identifier HAT_TEX = Identifier.of("ma0zvisuals", "hat");
 
-    @Inject(method = "render(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
-            at = @At("TAIL"))
+    @Inject(method = "render", at = @At("TAIL"), require = 0)
     private void ma0z$renderCosmetics(PlayerEntityRenderState state, MatrixStack matrices,
                                      VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
         if (MinecraftClient.getInstance().player == null) return;
@@ -42,11 +41,9 @@ public class PlayerEntityRendererMixin {
     private void drawQuad(VertexConsumerProvider vcp, MatrixStack matrices, Identifier tex, int color, int light) {
         VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityTranslucent(tex));
         Matrix4f mat = matrices.peek().getPositionMatrix();
-
         float r = ((color >> 16) & 0xFF) / 255f;
         float g = ((color >> 8) & 0xFF) / 255f;
         float b = (color & 0xFF) / 255f;
-
         float s = 0.5f * Ma0zVisualsClient.config.wingsScale;
 
         vc.vertex(mat, -s, 0.5f, 0.2f).color(r, g, b, 1f).texture(0, 0).light(light).normal(0, 0, 1);
@@ -75,10 +72,8 @@ public class PlayerEntityRendererMixin {
         float r = ((color >> 16) & 0xFF) / 255f;
         float g = ((color >> 8) & 0xFF) / 255f;
         float b = (color & 0xFF) / 255f;
-
         float s = 0.35f;
         float y = 1.7f;
-
         vc.vertex(mat, -s, y + s, s).color(r, g, b, 1f).texture(0, 0).light(light).normal(0, 0, 1);
         vc.vertex(mat, s, y + s, s).color(r, g, b, 1f).texture(1, 0).light(light).normal(0, 0, 1);
         vc.vertex(mat, s, y - s, s).color(r, g, b, 1f).texture(1, 1).light(light).normal(0, 0, 1);
