@@ -379,6 +379,8 @@ public class VisualsScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         activeSlider = null;
 
+        int sidebarW = 130;
+
         if (mouseX >= winX + 8 && mouseX <= winX + sidebarW - 8 &&
                 mouseY >= winY + winH - 32 && mouseY <= winY + winH - 8) {
             this.close();
