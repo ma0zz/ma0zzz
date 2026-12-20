@@ -25,9 +25,9 @@ public class CardWidget {
         ctx.fill(x, y, x + 1, y + h, 0xFF26262E);
         ctx.fill(x + w - 1, y, x + w, y + h, 0xFF26262E);
 
-        ctx.drawText(tr, title, x + 10, y + 10, 0xFFFFFFFF, true);
-        ctx.drawText(tr, subtitle, x + 10, y + 28, 0xFF888888, false);
-        ctx.drawText(tr, active ? "ВКЛ" : "ВЫКЛ", x + w - 40, y + 10,
+        ctx.drawText(tr, title, x + 8, y + 8, 0xFFFFFFFF, true);
+        ctx.drawText(tr, subtitle, x + 8, y + 24, 0xFF888888, false);
+        ctx.drawText(tr, active ? "ВКЛ" : "ВЫКЛ", x + w - 30, y + 8,
                 active ? 0xFFE85B7A : 0xFF555555, false);
     }
 
