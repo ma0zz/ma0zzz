@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "ma0zvisuals",
+  "version": "${version}",
+  "name": "ma0z visuals",
+  "description": "Cosmetic client mod, no gameplay advantages.",
+  "authors": ["ma0z"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.ma0z.visuals.Ma0zVisualsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
+  }
+}
