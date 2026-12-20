@@ -1,6 +1,7 @@
 package com.ma0z.visuals;
 
 import com.ma0z.visuals.config.Ma0zConfig;
+import com.ma0z.visuals.modules.render.RenderModule;
 import com.ma0z.visuals.ui.VisualsScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -31,6 +32,9 @@ public class Ma0zVisualsClient implements ClientModInitializer {
                     client.setScreen(new VisualsScreen());
                 }
             }
+
+            // Рендер/частицы каждый тик
+            RenderModule.tick(client);
         });
     }
 }
